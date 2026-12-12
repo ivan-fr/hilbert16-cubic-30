@@ -2,7 +2,7 @@
 
 [![Verify cubic 30](https://github.com/ivan-fr/hilbert16-cubic-30/actions/workflows/verify.yml/badge.svg)](https://github.com/ivan-fr/hilbert16-cubic-30/actions/workflows/verify.yml)
 
-**Ivan Besevic** · Independent researcher · [ORCID](https://orcid.org/0009-0004-4124-1465)
+**Ivan Bešević** · Independent researcher · [ORCID](https://orcid.org/0009-0004-4124-1465)
 
 For every $0 < \varepsilon \le 10^{-90}$, the cubic family below has **at least 30 distinct hyperbolic limit cycles, 15 attracting and 15 repelling**. This gives another witness for $H(3)\ge 30$. The [proof](paper/main.tex) combines transverse barriers, local moment derivatives and a bound on the return multiplier.
 
