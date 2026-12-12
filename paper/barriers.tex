@@ -1,0 +1,141 @@
+\section{An explicit perturbation interval}\label{barriers}
+Use the same scaled variables as for the integrals. Multiplying the
+transformed vector field by $w^2>0$ restores its displayed form with
+the scaled $H,D,\Psi$ and unchanged $\epsilon$. All norms below are
+Euclidean or their induced operator norms. Fix $0<\epsilon\le10^{-90}$.
+
+\subsection{Excluding equilibria}
+Enlarge the two endpoints of each family's closed height interval
+outwards by $10^{-10}$ in scaled energy. For the four unscaled families
+the resulting bands lie, respectively, in
+\[
+ [-9\cdot10^{-6},-10^{-9}],\quad [-2,-10^{-9}],\quad
+ [10^{-9},0.00011],\quad [37.59,111].
+\]
+Far lies in $[-11,-0.09]$ after scaling. Retain the inside of the
+rectangle for Pocket and the outside for Outer. The following two
+finite covers give $|\nabla H|>10^{-11}$ throughout the relevant sets
+inside their respective boxes.
+
+\begin{itemize}
+\item \texttt{python/epsilon.py} covers $|x|,|z|\le1024$ where $z=y-px$.
+It uses outward-rounded intervals for the derivatives at fixed $z$ and
+fixed $x$, respectively $H_x+pH_y$ and $H_y$. If either modulus exceeds
+$10^{-10}$ then the desired Euclidean lower bound follows since $|p|<1$.
+\item \texttt{julia/epsilon.jl} covers $|x|,|y|\le1024$ directly.
+Interpolation on a $5\times5$ grid gives exact tensor Bernstein
+coefficients of bidegree $(4,4)$. On a square of side $a$ the partial
+derivative coefficients are $4/a$ times the adjacent differences in
+that direction, by differentiation of the Bernstein basis. A component
+of fixed sign and modulus above $10^{-11}$ suffices. Subdivision uses
+the two half-interval Bernstein matrices on each axis.
+\end{itemize}
+
+Both checks certify $H<-11$ on the box boundary. They discard boxes
+outside the energy ranges, including negative heights below the Pocket
+range strictly inside the rectangle. Every remaining box must pass the
+gradient test or subdivide, with failure at the depth limit. The selected
+components start inside each box and cannot cross its boundary. Hence the
+level continuation argument extends to these enlarged bands. The
+rectangle and the gaps between different families still separate them
+in the original plane. For example the Far heights must be multiplied
+by $10^{72}$ before comparison with Outer.
+
+Put $\alpha=\Psi(x\,dy-y\,dx)$ and $\beta=dH-\epsilon\alpha$.
+With $J(a,b)=(-b,a)$ the perturbed field is $J\beta^\sharp$, where
+the sharp denotes the Euclidean dual. In both boxes the coordinate
+moduli are at most 2048, so $|\alpha|\le 2\cdot6\cdot2048^3<10^{12}$.
+Thus $|\beta|>10^{-11}-10^{12}\epsilon>0$. In particular no perturbed
+equilibrium occurs in the enlarged annuli.
+
+\subsection{Turning a nonzero integral into a transverse curve}
+On a selected oval let $C(s)$ be oriented unit-speed parametrization,
+of primitive length $L$, and let $m=L^{-1}\int_C\alpha$.
+The two integral checkers now require an absolute certified integral
+above $10^{-45}$ and at most 500 arcs per list. The total length of a
+list is below $10^6$. Indeed, on each graph the independent coordinate
+varies monotonically over at most 202. Each value of the dependent
+coordinate is attained at most four times, since restriction of $H$
+to a coordinate line has degree four with nonzero leading term.
+Integrating the multiplicity over its range bounds total variation
+by $4\cdot202$ (equivalently, split into monotone pieces).
+Thus the length is at most $500\cdot5\cdot202$. Even if the list goes
+around several times, the integral divided by length is unchanged.
+Consequently $|m|>10^{-51}$ with the certified sign.
+
+Work locally in the box of coordinate radius 101. The graph estimates
+put the entire initial oval inside radius $100+10^{-68}$. By the
+coefficient bounds, there
+\[
+ |\alpha|,\ \|\mathrm{D}\alpha\|<10^8,\qquad
+ |D|<10^6,\qquad \|\mathrm{D}^2 H\|<10^{10}.
+\]
+Here $\mathrm{D}\alpha$ is the derivative of the coefficient vector,
+whereas $d\alpha=D\,dx\wedge dy$. For example, the sums of coefficient
+moduli of the homogeneous parts of $H$ of degrees two through four
+are at most $2,6,29$. Each component of $\alpha$ has degree at most
+three and coefficient sum at most six.
+
+Define a transverse field and its flow coordinates by
+\[
+ N=\frac{\nabla H}{|\nabla H|^2},\qquad c=\alpha(N),\qquad
+ W=\frac{N}{1-\epsilon c},\qquad F(s,t)=\Phi_W^t(C(s)).
+\]
+Then $\beta(W)=1$, $|N|<10^{11}$ and
+$\|\mathrm{D}N\|\le10^{32}$ because the derivative of
+$v\mapsto v/|v|^2$ is a reflection divided by $|v|^2$.
+Hence $|c|<10^{19}$, $\|\mathrm{D}c\|<10^{41}$ and
+\[
+ |W|<2\cdot10^{11},\quad
+ \|\mathrm{D}W\|<2\cdot10^{32}+4\cdot10^{52}\epsilon<10^{33},
+ \qquad 0<dH(W)<2 .
+\]
+For $|t|\le T=2\cdot10^{14}\epsilon$ these bounds persist. Indeed,
+until first exit the spatial change is below $2\cdot10^{11}T<1/2$
+and the energy change is below $2T<10^{-10}$. Thus neither the local
+box nor the enlarged band can be left. The variational equation gives
+$|F_s|\le\exp(10^{33}T)<2$. Strict energy increase along $W$ and flow
+uniqueness make $F$ an embedded collar modulo $L$: each such trajectory
+meets the original level only once, and transversality is preserved
+by the flow.
+
+Write $F^*\beta=B(s,t)\,ds+dt$. Since $d\beta=-\epsilon D\,dx\wedge dy$,
+\[
+ B(s,0)=-\epsilon\alpha(C'(s)),\qquad
+ |\partial_t B|\le\epsilon\,10^6|F_s|\,|W|<4\cdot10^{17}\epsilon .
+\]
+Set
+\[
+ f(s)=\epsilon\int_0^s(\alpha(C'(r))-m)\,dr,\qquad
+ \Gamma(s)=F(s,f(s)).
+\]
+This is a simple closed graph because $f$ is periodic and
+$|f|\le 2\epsilon L\,10^8<T$. Its crossing estimate is
+\[
+ \left|\frac{\beta(\Gamma')}{\epsilon}+m\right|
+ =\frac{|B(s,f(s))-B(s,0)|}{\epsilon}
+ \le4\cdot10^{17}T\le8\cdot10^{-59}<10^{-51}.
+\]
+In particular the field crosses the whole curve strictly. In the
+oriented basis $(\Gamma',W)$ the coefficient of $W$ in the field is
+$\beta(\Gamma')/\det(\Gamma',W)$. The denominator is negative at
+$t=0$ for $(C',W)$ and keeps its sign by the flow, unchanged by adding
+$f'W$ to the first column. Thus the crossing is toward the higher
+energy side of the collar precisely when $m>0$.
+
+\subsection{Thirty disjoint trapping regions}
+Successive test heights in each scaled family differ by more than
+$2\cdot10^{-10}$. The collars are disjoint and their graphs are
+isotopic to the corresponding ovals in order. Adjacent graphs bound
+a compact annulus. Opposite signs give two inward crossings in forward
+time or two in reversed time. In the inward direction a trajectory
+starting on the boundary enters the interior and cannot return to
+either boundary. It stays in a compact set without equilibria.
+By the planar Poincar\'e--Bendixson theorem~\cite{pb} its limit set is
+a periodic orbit, necessarily interior by transversality. The orbit
+is isolated: an accumulation of periodic orbits would make its local
+analytic return displacement identically zero, giving a neighborhood
+of periodic orbits inaccessible to this nonperiodic trajectory.
+Reversing time preserves the orbit and isolation. Neighboring regions
+share only a transverse boundary, so the 30 interiors give 30 distinct
+limit cycles. This proves the theorem.

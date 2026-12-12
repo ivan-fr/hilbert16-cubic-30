@@ -4,9 +4,9 @@
 
 **Ivan Besevic** · Independent researcher · [ORCID](https://orcid.org/0009-0004-4124-1465)
 
-For every sufficiently small positive $\varepsilon$, the cubic family below has **at least 30 distinct isolated limit cycles**. This gives another witness for $H(3)\ge 30$. The [proof](paper/main.tex) combines an analytic return-map argument with a certificate for 35 oriented integrals. A compiled PDF is available as the `cubic-30-paper` artifact of [successful CI runs](https://github.com/ivan-fr/hilbert16-cubic-30/actions/workflows/verify.yml).
+For every $0 < \varepsilon \le 10^{-90}$, the cubic family below has **at least 30 distinct isolated limit cycles**. This gives another witness for $H(3)\ge 30$. The [proof](paper/main.tex) combines a transverse barrier argument with a certificate for 35 oriented integrals. A compiled PDF is available as the `cubic-30-paper` artifact of [successful CI runs](https://github.com/ivan-fr/hilbert16-cubic-30/actions/workflows/verify.yml).
 
-[Alex Gerko's preprint](https://hexagonmath.org/2612.01066v1) already reports exactly 30 hyperbolic limit cycles for a specific field. We adapted that construction by varying the Hamiltonian parameters by continuation and adjusting the perturbation. Here the contribution is a different rational witness with direct graph-based checks. We make no priority claim, give no explicit threshold for $\varepsilon$, and leave hyperbolicity and the exact count open for this family.
+[Alex Gerko's preprint](https://hexagonmath.org/2612.01066v1) already reports exactly 30 hyperbolic limit cycles for a specific field. We adapted that construction by varying the Hamiltonian parameters by continuation and adjusting the perturbation. Here the contribution is a different rational witness with direct graph-based checks. We make no priority claim and leave hyperbolicity and the exact count open for this family.
 
 ## The field
 
@@ -21,7 +21,7 @@ $$
 \qquad (\dot x,\dot y)=(-H_y,H_x)+\varepsilon\Psi(x,y)(x,y).
 $$
 
-On a regular oval the first-order energy displacement is the integral of $\Psi(x\,dy-y\,dx)$ along the Hamiltonian flow. A strict sign change along the same annulus forces an isolated cycle by continuity and analyticity of the return map. The two negative bands that overlap in energy are separated in the plane by a rectangle with nonnegative boundary energy.
+On a regular oval the first-order energy displacement is the integral of $\Psi(x\,dy-y\,dx)$ along the Hamiltonian flow. The integral sign determines the crossing direction on a nearby closed curve. Two consecutive curves trap a cycle in forward or reversed time. The two negative bands that overlap in energy are separated in the plane by a rectangle with nonnegative boundary energy.
 
 | Annulus | Test levels | First sign | Sign changes |
 |---|---:|:---:|---:|
@@ -32,17 +32,26 @@ On a regular oval the first-order energy displacement is the integral of $\Psi(x
 | Far | 2 | − | 1 |
 | **Total** | **35** | | **30** |
 
+## Explicit rational field
+
+Take [the certified endpoint](data/epsilon.txt) $\varepsilon=10^{-90}$ together with the 13 rational parameters above. The proof covers the entire positive interval up to this endpoint. The endpoint is a conservative sufficient bound.
+
+* [Python](python/epsilon.py) uses interval subdivision in tilted coordinates. [Julia](julia/epsilon.jl) uses exact tensor Bernstein coefficients in Cartesian coordinates. Both exclude equilibria in the enlarged bands.
+* Both arc checks require a signed integral magnitude above $10^{-45}$ on each of the 35 lists. Length below $10^6$ gives a mean magnitude above $10^{-51}$, including for repeated turns.
+* The [barrier argument](paper/barriers.tex) bounds the normalized crossing error by $8\times10^{-59}$. Each of the 30 annuli between transverse curves therefore traps an orbit in one time direction. Poincaré–Bendixson and analyticity give isolated cycles.
+* The explicit epsilon job runs after the two integral checks, Lean audit and pair comparison. [Lean](lean/Cubic30.lean) checks the endpoint inequalities and energy spacing. The differential-geometric argument is in the paper and remains open to independent review.
+
 ## Pairwise disjointness
 
-[Lean](lean/Pairs.lean), [Julia](julia/pairs.jl) and [Python](python/pairs.py) enumerate all **435 unordered pairs** of open return brackets. The [report](data/pairs.csv) lists two one-based bracket indices in table order and the separation reason. Within a family, indices increase with energy.
+[Lean](lean/Pairs.lean), [Julia](julia/pairs.jl) and [Python](python/pairs.py) enumerate all **435 unordered pairs** of open energy brackets. The [report](data/pairs.csv) lists two one-based bracket indices in table order and the separation reason. Within a family, indices increase with energy.
 
 | Reason | Pairs | Why the two selected cycles are distinct |
 |---|---:|---|
-| `gap` | 381 | One bracket ends strictly below the other. |
-| `touch` | 44 | The shared endpoint has nonzero displacement and belongs to neither open bracket. |
+| `gap` | 381 | Disjoint collars preserve the order of the barriers. |
+| `touch` | 44 | Adjacent regions share only a transverse boundary. Different families lie in separate annuli. |
 | `rectangle` | 10 | Pocket and Outer overlap in energy on opposite sides of a nonnegative-energy boundary. |
 
-Lean and Julia check the signs of the quartic Bernstein coefficients on the rectangle boundary. Python uses interval subdivision and a bound on the base. CI compares every row and checks that every index pair occurs exactly once. The proof transfers these separations to cycles through one-turn return maps for sufficiently small positive perturbations. No numerical distance between perturbed trajectories is claimed.
+Lean and Julia check the signs of the quartic Bernstein coefficients on the rectangle boundary. Python uses interval subdivision and a bound on the base. CI compares every row and checks that every index pair occurs exactly once. The proof uses disjoint trapping interiors for the full certified interval. No numerical distance between perturbed trajectories is claimed.
 
 ## Repository guide
 
@@ -69,6 +78,8 @@ python python/critical.py
 python -m unittest discover -s tests
 python python/verify.py
 julia --startup-file=no julia/verify.jl
+python -m python.epsilon
+julia --startup-file=no julia/epsilon.jl
 python lean/bind.py
 (cd lean && lake build && lake env lean Audit.lean > .lake/actual.txt && diff -u expected.txt .lake/actual.txt)
 python -m python.pairs | diff -u data/pairs.csv -
@@ -78,7 +89,7 @@ julia --startup-file=no julia/pairs.jl | diff -u data/pairs.csv -
 
 * [mpmath.iv](python/sections.py) checks monotonic sections, energy coverage, rectangle walls and the ordered sign table. [FLINT](python/critical.py) uses rational elimination and certified root isolation to exclude obstructing critical values.
 * [Python / Arb](python/verify.py) and [Julia / BigInt](julia/verify.jl) independently check the same 7,818 arcs, vertex brackets, graph residuals, orientation, joins, integral error budgets and final signs. [Mutation tests](tests/test_verify.py) exercise rejection of a wrong vertex, polynomial or sign.
-* [Lean 4](lean/Cubic30.lean) checks ordered alternation, counts, parameter bounds, the radial monomial weight and numerical error inequalities. [Input binding](lean/bind.py) compares the Lean integers to the exact data. The analytic return argument and integral evaluation are outside the Lean formalization.
+* [Lean 4](lean/Cubic30.lean) checks ordered alternation, counts, parameter bounds, the radial monomial weight and numerical error inequalities. [Input binding](lean/bind.py) compares the Lean integers to the exact data. The analytic barrier argument and integral evaluation are outside the Lean formalization.
 * To build the [note](paper/main.tex), run `cd paper` and `pdflatex main.tex` twice.
 
 ## Certificate format

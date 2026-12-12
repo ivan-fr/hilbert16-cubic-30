@@ -10,9 +10,8 @@
 \begin{abstract}
 We give rational coefficients and finite certificates for 35 signs of first
 return displacements to first order. They imply at least 30 isolated cycles
-for all sufficiently small positive perturbations. This revisits the bound
-of Gerko~\cite{gerko} with modified parameters. We neither give a numerical
-perturbation threshold nor address hyperbolicity or exhaustiveness.
+for every $0<\epsilon\le10^{-90}$ via transverse trapping curves. This revisits the bound
+of Gerko~\cite{gerko} with modified parameters. We leave hyperbolicity and exhaustiveness open.
 \end{abstract}
 
 \section{Statement}
@@ -24,13 +23,12 @@ D&=C+Lx+Ny+Xx^2+Yxy+Ty^2,\qquad
 \Psi=\sum_{j=0}^2D_j/(j+2),
 \end{align*}
 where subscripts denote homogeneous parts.
-\textbf{Theorem.} There exists $\epsilon_0>0$ such that for every
-$0<\epsilon<\epsilon_0$, the field
+\textbf{Theorem.} For every $0<\epsilon\le10^{-90}$, the field
 \[
 (\dot x,\dot y)=(-H_y,H_x)+\epsilon\Psi(x,y)(x,y)
 \]
-has at least thirty distinct limit cycles. In particular we may take
-$\epsilon$ rational. The first component contains $4y^3$, so the degree
+has at least thirty distinct limit cycles. In particular $\epsilon=10^{-90}$
+gives a specific rational field. The first component contains $4y^3$, so the degree
 is three. The proof uses the finite checks below, distributed with the
 \href{https://github.com/ivan-fr/hilbert16-cubic-30}{certificate}.
 
@@ -76,7 +74,7 @@ identifies its level sets. Connected components of each level are circles,
 and each section selects a continuous family by transversality. This gives
 five pairwise disjoint compact annuli, extendible slightly at both ends.
 
-\section{From the integral to isolated cycles}
+\section{Oriented integrals and separation}
 Along the unperturbed flow the first energy variation per turn is
 \[
  I(h)=\oint\Psi(x\,dy-y\,dx)=\oint V_y\,dy,\qquad
@@ -85,29 +83,15 @@ Along the unperturbed flow the first energy variation per turn is
 where $D_{ij}$ denotes a monomial coefficient. Indeed the first integrand
 is $\Psi(xH_x+yH_y)\,dt$ and both forms have exterior derivative
 $D\,dx\wedge dy$ by homogeneity. Orient all integrals by the flow.
-On each extended annulus use the section energy as coordinate.
-Analytic dependence on initial conditions and parameters and transversality
-give a one-turn analytic return map on the original compact band for all
-sufficiently small perturbations. For instance one can use an angular
-coordinate from the circle trivialization with the section at angle zero.
-The angular velocity stays positive after choosing its orientation.
-Integrating $\dot H=\epsilon\Psi(xH_x+yH_y)$ up to return gives displacement
-$\epsilon I(h)+O(\epsilon^2)$.
-
-The strict signs in \texttt{data/levels.tsv}, proved below, persist for a
-common sufficiently small positive $\epsilon$ by finiteness. Consecutive
-opposite signs force an interior fixed point, isolated since the analytic
-displacement is nonzero at the endpoints. Each resulting orbit meets the
-section once per turn. The disjoint open intervals and disjoint annular
-neighborhoods therefore give $10+12+5+2+1=30$ distinct cycles.
+The strict signs in \texttt{data/levels.tsv} will give transverse
+boundaries by the explicit estimates in Section~\ref{barriers}.
+They yield $10+12+5+2+1=30$ trapping regions.
 
 \paragraph{Pairwise check.}
 Of the $\binom{30}{2}=435$ pairs of open brackets, 381 have a strict
-energy gap and 44 share only an excluded endpoint. These comparisons
-concern section coordinates. Energy need not be constant on a perturbed
-orbit. On one annulus distinct fixed points give distinct cycles by
-the one-turn property. Across annuli the extended neighborhoods are
-disjoint. The ten overlapping pairs each join Pocket to Outer at
+energy gap and 44 share only an excluded endpoint. Adjacent intervals in a single family will share one transverse
+boundary. Across families we use disjoint enlarged annuli.
+The ten overlapping pairs each join Pocket to Outer at
 negative heights. Their sections lie on opposite sides of the rectangle.
 
 As an additional exact boundary check, split the base at the origin.
@@ -117,8 +101,7 @@ Evaluation at $t=i/4$ for $0\le i\le4$ determines the coefficients
 uniquely by interpolation. Julia solves this system over the rationals.
 Lean checks the integer inequalities using the inverse matrix scaled
 by 36 and a common positive energy denominator. All $c_j\ge0$, so the
-boundary excludes every negative level. The passage to sufficiently
-small perturbations uses the disjoint neighborhoods above.
+boundary excludes every negative level. The enlarged bands are specified in Section~\ref{barriers}.
 
 \section{Checking the signs}
 Use $w=10^{-18}$ on Far and 1 elsewhere. In scaled coordinates replace
@@ -177,6 +160,8 @@ using nominal variation at most 200, slope correction and endpoint
 correction respectively. Both implementations check every signed sum
 against the accumulated error, using Arb balls or exact integers.
 
+\input{barriers}
+
 \paragraph{Attribution.} The parameters were varied by continuation from
 Gerko's construction and the perturbation was adjusted. All signs are
 rechecked here. ChatGPT (OpenAI) assisted with code and exposition.
@@ -185,5 +170,7 @@ rechecked here. ChatGPT (OpenAI) assisted with code and exposition.
 exactly 30 limit cycles}, Hexagon, 10 December 2026,
 \href{https://hexagonmath.org/2612.01066v1}{2612.01066v1},
 \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\bibitem{pb} Purdue University, \emph{Poincar\'e--Bendixson Theorem},
+\href{https://www.math.purdue.edu/~yipn/543/Lec-23-PoincareBendixson-sp25.pdf}{lecture notes, Theorem 6.32}.
 \end{thebibliography}
 \end{document}

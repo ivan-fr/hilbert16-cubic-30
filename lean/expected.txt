@@ -7,3 +7,6 @@
 'Separation.rectangle' depends on axioms: [propext]
 'Separation.classification' depends on axioms: [propext]
 'Separation.pairCertificate' depends on axioms: [propext]
+'barrierConstants' does not depend on any axioms
+'explicitEpsilon' does not depend on any axioms
+'collarSpacing' depends on axioms: [propext]

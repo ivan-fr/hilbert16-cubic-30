@@ -29,3 +29,28 @@ theorem budgets :
     4 * 10^9 < (10^27 : Nat) / 10^10 ∧
     2 * 10^9 * (1 + 10^27) < (10^95 : Nat) / 10^10 ∧
     200 * (10^6 * 10^27 + 10^8) + 2 * 10^8 + 4 * 10^8 < (10^38 : Nat) := by decide
+
+-- Euclidean coefficient bounds, maximum arc length and integral margin.
+theorem barrierConstants :
+    2*6*2048^3 < (10^12 : Nat) ∧
+    2*6*101^3 < (10^8 : Nat) ∧ 2*18*101^2 < (10^8 : Nat) ∧
+    6*101^2 < (10^6 : Nat) ∧
+    2*(12*29*101^2+6*6*101+4) < (10^10 : Nat) ∧
+    500*5*202 < (10^6 : Nat) ∧
+    10^8*(10^11+10^32) < (10^41 : Nat) := by decide
+
+-- Maximum absolute flow time is shift / epsilonDen. Clear denominators
+-- in the nonvanishing, immersion, energy drift and crossing estimates.
+def shift : Nat := 2*10^14
+
+theorem explicitEpsilon :
+    epsilonDen = 10^90 ∧
+    10^12 * 10^11 < epsilonDen ∧ 2*10^19 < epsilonDen ∧
+    2*10^32*epsilonDen + 4*10^52 < 10^33*epsilonDen ∧
+    2*shift*10^10 < epsilonDen ∧ 4*10^11*shift < epsilonDen ∧
+    2*10^33*shift < epsilonDen ∧ 4*10^17*shift*10^51 < epsilonDen := by decide
+
+-- Heights are stored in units of 10^(-18). Far uses w^4 = 10^(-72).
+theorem collarSpacing : Separation.bands.all (fun a =>
+    decide (2 * (10 : Int)^8 * (if a.family = 4 then 10^72 else 1) <
+      a.hi - a.lo)) = true := by decide +kernel

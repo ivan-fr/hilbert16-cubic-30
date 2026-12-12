@@ -78,7 +78,7 @@ jobs:
           diff -u data/pairs.csv report.csv
           echo "digest=$(sha256sum report.csv | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
   pairs:
-    name: Pairwise disjointness / 435 return-bracket pairs
+    name: Pairwise disjointness / 435 energy-bracket pairs
     needs: [python, exact, lean]
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -106,10 +106,35 @@ jobs:
               counts[label] += 1
           assert counts == {"gap": 381, "touch": 44, "rectangle": 10}
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
-              print("### 435/435 open return-bracket pairs verified", file=out)
+              print("### 435/435 open energy-bracket pairs verified", file=out)
               print("Lean, Julia and Python agree on 381 strict gaps, 44 excluded endpoints and 10 rectangle separations.", file=out)
-              print("The cycle conclusion uses the analytic return argument for sufficiently small positive perturbations.", file=out)
+              print("Adjacent annuli share a transverse boundary. See the explicit epsilon check for the barrier bounds.", file=out)
           PYTHON
+  epsilon:
+    name: Explicit epsilon / 0 < eps <= 1e-90
+    needs: [pairs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sha256sum -c data/SHA256SUMS
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --only-binary=':all:' -r python/requirements.txt
+      - name: Arb gradient cover and crossing inequalities
+        run: python -m python.epsilon
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
+        with:
+          version: '1.11'
+      - name: Exact Bernstein gradient cover and rational bounds
+        run: julia --startup-file=no julia/epsilon.jl
+      - name: Summarize the numerical certificate
+        run: |
+          echo '### Explicit range 0 < ε ≤ 10⁻⁹⁰' >> "$GITHUB_STEP_SUMMARY"
+          echo '35 integral margins, 30 trapping regions and 435 bracket comparisons. Normalized crossing error ≤ 8 × 10⁻⁵⁹ against a margin > 10⁻⁵¹. The analytic implication is in the paper.' >> "$GITHUB_STEP_SUMMARY"
   paper:
     name: Compile proof
     runs-on: ubuntu-latest

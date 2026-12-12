@@ -128,7 +128,8 @@ def main():
                 for i, pt in enumerate(arcs)
             )
             print(name, height, len(arcs), total.str(14), flush=True)
-            assert int(sign) in (-1, 1) and int(sign) * total > 0
+            assert len(arcs) <= 500
+            assert int(sign) in (-1, 1) and int(sign) * total > arb("1e-45")
         assert idx == 34
 
 

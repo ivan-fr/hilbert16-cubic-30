@@ -27,6 +27,10 @@ for expected, (name, group) in zip(
 source = "def levels : List (List (Int × Int)) := [\n" + ",\n".join(groups) + "\n]\n"
 params = (data / "params.txt").read_text().split()
 source += f"def params : List Int := {[scaled(s, 90) for s in params]}\n"
+epsilon = Fraction((data / "epsilon.txt").read_text().strip())
+if epsilon.numerator != 1:
+    raise ValueError("Expected a positive reciprocal")
+source += f"def epsilonDen : Nat := {epsilon.denominator}\n"
 target = Path(__file__).with_name("Input.lean")
 if sys.argv[1:] == ["--write"]:
     target.write_text(source)

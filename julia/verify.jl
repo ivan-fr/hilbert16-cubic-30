@@ -112,7 +112,9 @@ function main()
         H,D = coefficients(name,h)
         n = length(arcs)
         value = sum(check(arcs[i],arcs[mod1(i+1,n)],i>1 && arcs[i-1].vertical,H,D) for i in 1:n)
-        @assert s in ("1","-1") && parse(Int,s)*value*big(10)^57>n*unit
+        @assert n <= 500 && s in ("1","-1")
+        # Margin for the transverse barriers, including every arc error.
+        @assert parse(Int,s)*value*big(10)^57 > (big(10)^12+n)*unit
         println(level,"  verified (",n," arcs)")
     end
 end
