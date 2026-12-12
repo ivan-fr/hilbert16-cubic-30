@@ -4,7 +4,7 @@ import gzip
 import unittest
 from unittest.mock import patch
 import io
-import verify as v
+from python import verify as v
 
 
 class Tampering(unittest.TestCase):
@@ -30,7 +30,7 @@ class Tampering(unittest.TestCase):
 
     def test_wrong_sign(self):
         with patch(
-            "verify.open", return_value=io.StringIO("Pocket -8e-6 -1\n"), create=True
+            "python.verify.open", return_value=io.StringIO("Pocket -8e-6 -1\n"), create=True
         ):
             with self.assertRaises(AssertionError):
                 v.main()

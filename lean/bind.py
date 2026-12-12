@@ -13,7 +13,8 @@ def scaled(s, digits):
     return int(n)
 
 
-rows = map(str.split, Path("data/levels.tsv").read_text().splitlines())
+data = Path(__file__).resolve().parents[1] / "data"
+rows = map(str.split, (data / "levels.tsv").read_text().splitlines())
 groups = []
 for name, group in groupby(rows, lambda row: row[0]):
     if name not in ("Pocket", "Outer", "Merged", "Cap", "Far"):
@@ -21,9 +22,9 @@ for name, group in groupby(rows, lambda row: row[0]):
     pairs = [(scaled(h, 18), int(sign)) for _, h, sign in group]
     groups.append(f"  -- {name}\n  {pairs}")
 source = "def levels : List (List (Int × Int)) := [\n" + ",\n".join(groups) + "\n]\n"
-params = Path("data/params.txt").read_text().split()
+params = (data / "params.txt").read_text().split()
 source += f"def params : List Int := {[scaled(s, 90) for s in params]}\n"
-target = Path("Input.lean")
+target = Path(__file__).with_name("Input.lean")
 if sys.argv[1:] == ["--write"]:
     target.write_text(source)
 elif target.read_text() != source:

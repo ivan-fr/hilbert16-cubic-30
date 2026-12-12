@@ -32,29 +32,38 @@ On a regular oval the first-order energy displacement is the integral of $\Psi(x
 | Far | 2 | − | 1 |
 | **Total** | **35** | | **30** |
 
+## Repository guide
+
+| Directory | Contents |
+|---|---|
+| [paper/](paper/) | Mathematical argument and error estimates |
+| [data/](data/) | Rational parameters, levels, arcs and SHA-256 checksums |
+| [python/](python/) | Interval verifiers and Python dependencies |
+| [julia/](julia/) | Exact integer verifier |
+| [lean/](lean/) | Proofs, input binding and axiom audit |
+| [tests/](tests/) | Certificate tampering tests |
+
 ## Reproduce the checks
 
 Run from the repository root with Python 3.12, Julia with gzip on PATH, and Lean via elan. The Julia check uses only Base. On macOS replace `sha256sum` with `shasum -a 256`.
 
 ```sh
-sha256sum -c SHA256SUMS
+sha256sum -c data/SHA256SUMS
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r requirements.txt
-python sections.py
-python critical.py
-python tests.py
-python verify.py
-julia --startup-file=no verify.jl
-python bind.py
-lake build
-lake env lean Audit.lean > /tmp/cubic30-axioms.txt
-diff -u expected.txt /tmp/cubic30-axioms.txt
+python -m pip install -r python/requirements.txt
+python python/sections.py
+python python/critical.py
+python -m unittest discover -s tests
+python python/verify.py
+julia --startup-file=no julia/verify.jl
+python lean/bind.py
+(cd lean && lake build && lake env lean Audit.lean > .lake/actual.txt && diff -u expected.txt .lake/actual.txt)
 ```
 
-* [mpmath.iv](sections.py) checks monotonic sections, energy coverage, rectangle walls and the ordered sign table. [FLINT](critical.py) uses rational elimination and certified root isolation to exclude obstructing critical values.
-* [Python / Arb](verify.py) and [Julia / BigInt](verify.jl) independently check the same 7,818 arcs, vertex brackets, graph residuals, orientation, joins, integral error budgets and final signs. [Mutation tests](tests.py) exercise rejection of a wrong vertex, polynomial or sign.
-* [Lean 4](Cubic30.lean) checks ordered alternation, counts, parameter bounds, the radial monomial weight and numerical error inequalities. [Input binding](bind.py) compares the Lean integers to the exact data. The analytic return argument and integral evaluation are outside the Lean formalization.
+* [mpmath.iv](python/sections.py) checks monotonic sections, energy coverage, rectangle walls and the ordered sign table. [FLINT](python/critical.py) uses rational elimination and certified root isolation to exclude obstructing critical values.
+* [Python / Arb](python/verify.py) and [Julia / BigInt](julia/verify.jl) independently check the same 7,818 arcs, vertex brackets, graph residuals, orientation, joins, integral error budgets and final signs. [Mutation tests](tests/test_verify.py) exercise rejection of a wrong vertex, polynomial or sign.
+* [Lean 4](lean/Cubic30.lean) checks ordered alternation, counts, parameter bounds, the radial monomial weight and numerical error inequalities. [Input binding](lean/bind.py) compares the Lean integers to the exact data. The analytic return argument and integral evaluation are outside the Lean formalization.
 * To build the [note](paper/main.tex), run `cd paper` and `pdflatex main.tex` twice.
 
 ## Certificate format
