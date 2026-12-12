@@ -4,9 +4,9 @@
 
 **Ivan Besevic** · Independent researcher · [ORCID](https://orcid.org/0009-0004-4124-1465)
 
-For every sufficiently small positive $\\varepsilon$, the cubic family below has **at least 30 distinct isolated limit cycles**. This gives another witness for $H(3)\\ge 30$. The [proof](paper/main.tex) combines an analytic return-map argument with a certificate for 35 oriented integrals. A compiled PDF is available as the `cubic-30-paper` artifact of [successful CI runs](https://github.com/ivan-fr/hilbert16-cubic-30/actions/workflows/verify.yml).
+For every sufficiently small positive $\varepsilon$, the cubic family below has **at least 30 distinct isolated limit cycles**. This gives another witness for $H(3)\ge 30$. The [proof](paper/main.tex) combines an analytic return-map argument with a certificate for 35 oriented integrals. A compiled PDF is available as the `cubic-30-paper` artifact of [successful CI runs](https://github.com/ivan-fr/hilbert16-cubic-30/actions/workflows/verify.yml).
 
-[Alex Gerko's preprint](https://hexagonmath.org/2612.01066v1) already reports exactly 30 hyperbolic limit cycles for a specific field. We adapted that construction by varying the Hamiltonian parameters by continuation and adjusting the perturbation. Here the contribution is a different rational witness with direct graph-based checks. We make no priority claim, give no explicit threshold for $\\varepsilon$, and leave hyperbolicity and the exact count open for this family.
+[Alex Gerko's preprint](https://hexagonmath.org/2612.01066v1) already reports exactly 30 hyperbolic limit cycles for a specific field. We adapted that construction by varying the Hamiltonian parameters by continuation and adjusting the perturbation. Here the contribution is a different rational witness with direct graph-based checks. We make no priority claim, give no explicit threshold for $\varepsilon$, and leave hyperbolicity and the exact count open for this family.
 
 ## The field
 
@@ -17,11 +17,11 @@ H=x^2-by^2+ux^3+vx^2y+y^3-((y-px)(y-kx)-dx^2)^2-g^2x^2(y-px)^2,
 $$
 
 $$
-\\Psi=\\frac C2+\\frac{Lx+Ny}3+\\frac{Xx^2+Yxy+Ty^2}4,
-\\qquad (\\dot x,\\dot y)=(-H_y,H_x)+\\varepsilon\\Psi(x,y)(x,y).
+\Psi=\frac C2+\frac{Lx+Ny}3+\frac{Xx^2+Yxy+Ty^2}4,
+\qquad (\dot x,\dot y)=(-H_y,H_x)+\varepsilon\Psi(x,y)(x,y).
 $$
 
-On a regular oval the first-order energy displacement is the integral of $\\Psi(x\\,dy-y\\,dx)$ along the Hamiltonian flow. A strict sign change along the same annulus forces an isolated cycle by continuity and analyticity of the return map. The two negative bands that overlap in energy are separated in the plane by a rectangle with nonnegative boundary energy.
+On a regular oval the first-order energy displacement is the integral of $\Psi(x\,dy-y\,dx)$ along the Hamiltonian flow. A strict sign change along the same annulus forces an isolated cycle by continuity and analyticity of the return map. The two negative bands that overlap in energy are separated in the plane by a rectangle with nonnegative boundary energy.
 
 | Annulus | Test levels | First sign | Sign changes |
 |---|---:|:---:|---:|
