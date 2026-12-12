@@ -64,7 +64,7 @@ def density(w):
     ]
 
 
-def panel(a, b1, previous, w, h):
+def graph(a, b1, previous, w, h, delta=delta, rho=rho):
     vertical, x0, y0, coefs = a
     # Select one common exact vertex for both incident arcs by bracketing.
     dx, dy = (delta, 0) if previous else (0, delta)
@@ -83,6 +83,12 @@ def panel(a, b1, previous, w, h):
     gap = abs(grad[0]) - sum(map(abs, grad.coeffs()[1:]))
     assert gap > arb("1e-10")
     assert sum(map(abs, (energy(x, y, w) - h).coeffs())) < gap * rho / 4
+    return x, y, half
+
+
+def panel(a, b1, previous, w, h):
+    vertical, x0, y0, _ = a
+    x, y, half = graph(a, b1, previous, w, h)
     # Integrate V_y dy directly, or use dV - V_x dx.
     f = arb_poly()
     for i, j, c in density(w):

@@ -31,6 +31,11 @@ epsilon = Fraction((data / "epsilon.txt").read_text().strip())
 if epsilon.numerator != 1:
     raise ValueError("Expected a positive reciprocal")
 source += f"def epsilonDen : Nat := {epsilon.denominator}\n"
+strips = []
+for row in (data / "centers.tsv").read_text().splitlines():
+    key, name, center, radius = row.split()
+    strips.append((families.index(name), scaled(center, 90), scaled(radius, 90)))
+source += f"def strips : List (Nat × Int × Int) := {strips}\n"
 target = Path(__file__).with_name("Input.lean")
 if sys.argv[1:] == ["--write"]:
     target.write_text(source)

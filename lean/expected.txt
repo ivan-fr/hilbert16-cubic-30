@@ -10,3 +10,7 @@
 'barrierConstants' does not depend on any axioms
 'explicitEpsilon' does not depend on any axioms
 'collarSpacing' depends on axioms: [propext]
+'localStrips' depends on axioms: [propext]
+'stabilityCounts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'normalBounds' does not depend on any axioms
+'hyperbolicityBudgets' does not depend on any axioms

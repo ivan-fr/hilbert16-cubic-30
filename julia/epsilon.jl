@@ -39,9 +39,11 @@ function cover(far)
             end
             # The derivative coefficients are four times the forward
             # differences divided by the side length and denominator.
+            inner = -10 < x && x+h < 10 && -10 < y && y+h < 10
+            inverse_bound = inner ? 10^6 : 10^4
             for axis in (1,2)
                 a,b = extrema(diff(c,dims=axis))
-                4*max(a,-b)*10^11 > q*h && return 1
+                4*max(a,-b)*inverse_bound > q*h && return 1
             end
         end
         # Boundary boxes must certify H < -11 on the boundary itself.

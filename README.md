@@ -1,12 +1,12 @@
-# Thirty limit cycles in a planar cubic family
+# Thirty hyperbolic limit cycles in a planar cubic family
 
 [![Verify cubic 30](https://github.com/ivan-fr/hilbert16-cubic-30/actions/workflows/verify.yml/badge.svg)](https://github.com/ivan-fr/hilbert16-cubic-30/actions/workflows/verify.yml)
 
 **Ivan Besevic** · Independent researcher · [ORCID](https://orcid.org/0009-0004-4124-1465)
 
-For every $0 < \varepsilon \le 10^{-90}$, the cubic family below has **at least 30 distinct isolated limit cycles**. This gives another witness for $H(3)\ge 30$. The [proof](paper/main.tex) combines a transverse barrier argument with a certificate for 35 oriented integrals. A compiled PDF is available as the `cubic-30-paper` artifact of [successful CI runs](https://github.com/ivan-fr/hilbert16-cubic-30/actions/workflows/verify.yml).
+For every $0 < \varepsilon \le 10^{-90}$, the cubic family below has **at least 30 distinct hyperbolic limit cycles, 15 attracting and 15 repelling**. This gives another witness for $H(3)\ge 30$. The [proof](paper/main.tex) combines transverse barriers, local moment derivatives and a bound on the return multiplier. A compiled PDF is available as the `cubic-30-paper` artifact of [successful CI runs](https://github.com/ivan-fr/hilbert16-cubic-30/actions/workflows/verify.yml).
 
-[Alex Gerko's preprint](https://hexagonmath.org/2612.01066v1) already reports exactly 30 hyperbolic limit cycles for a specific field. We adapted that construction by varying the Hamiltonian parameters by continuation and adjusting the perturbation. Here the contribution is a different rational witness with direct graph-based checks. We make no priority claim and leave hyperbolicity and the exact count open for this family.
+[Alex Gerko's preprint](https://hexagonmath.org/2612.01066v1) already reports exactly 30 hyperbolic limit cycles for a specific field. We adapted that construction by varying the Hamiltonian parameters by continuation and adjusting the perturbation. Here the contribution is a different rational witness with direct graph-based checks. We make no priority claim and leave the exact count open for this family.
 
 ## The field
 
@@ -40,6 +40,22 @@ Take [the certified endpoint](data/epsilon.txt) $\varepsilon=10^{-90}$ together 
 * Both arc checks require a signed integral magnitude above $10^{-45}$ on each of the 35 lists. Length below $10^6$ gives a mean magnitude above $10^{-51}$, including for repeated turns.
 * The [barrier argument](paper/barriers.tex) bounds the normalized crossing error by $8\times10^{-59}$. Each of the 30 annuli between transverse curves therefore traps an orbit in one time direction. Poincaré–Bendixson and analyticity give isolated cycles.
 * The explicit epsilon job runs after the two integral checks, Lean audit and pair comparison. [Lean](lean/Cubic30.lean) checks the endpoint inequalities and energy spacing. The differential-geometric argument is in the paper and remains open to independent review.
+
+## Hyperbolicity
+
+The [stability table](data/stability.txt) identifies a hyperbolic cycle in each of the 30 original brackets. [Thirty smaller intervals](data/centers.tsv) use scaled energy radii of $10^{-19}$, except for the second Outer interval where the radius is $10^{-23}$. The first column is the zero-based lower level index. The [center graphs](data/centers.txt.gz) contain 6,767 arcs in the same format as the original certificate, indexed by center row.
+
+| Family | Attracting | Repelling |
+|---|---:|---:|
+| Pocket | 5 | 5 |
+| Outer | 6 | 6 |
+| Merged | 3 | 2 |
+| Cap | 1 | 1 |
+| Far | 0 | 1 |
+
+[Python / Arb](python/hyperbolic.py) and [Julia](julia/hyperbolic.jl) recompute the center moments and bound their derivatives by two Picard–Fuchs formulations. Julia uses a floating-point inverse as a guess, then checks its residual with integers. The two jobs compare their classifications to every row of the stability table.
+
+Throughout each smaller interval, the absolute derivative of the oriented integral exceeds $10^{-39}$. The [analytic transfer](paper/hyperbolicity.tex) bounds the error between this derivative and the log multiplier divided by $\varepsilon$ by less than $10^{-41}$ at a fixed point, using the same traversal count. Hence the multiplier differs from one. The [numerical bounds](python/transfer.py) and Lean checks support this argument. The full analytic proof has not been formalized in Lean or independently peer-reviewed.
 
 ## Pairwise disjointness
 
@@ -80,6 +96,9 @@ python python/verify.py
 julia --startup-file=no julia/verify.jl
 python -m python.epsilon
 julia --startup-file=no julia/epsilon.jl
+python -m python.hyperbolic
+julia --startup-file=no julia/hyperbolic.jl
+python python/transfer.py
 python lean/bind.py
 (cd lean && lake build && lake env lean Audit.lean > .lake/actual.txt && diff -u expected.txt .lake/actual.txt)
 python -m python.pairs | diff -u data/pairs.csv -

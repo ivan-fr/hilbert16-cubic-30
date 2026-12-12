@@ -11,3 +11,7 @@ import Cubic30
 #print axioms barrierConstants
 #print axioms explicitEpsilon
 #print axioms collarSpacing
+#print axioms localStrips
+#print axioms stabilityCounts
+#print axioms normalBounds
+#print axioms hyperbolicityBudgets

@@ -8,12 +8,12 @@ const unit = 12*K*U^4*M
 
 include("decimal.jl")
 
-function coefficients(family, h)
+function coefficients(family, h; scaled=false)
     p,k,g,d,u,v,b,L,N,X,Y,T,C = decimal.(readlines("data/params.txt"))
     w = family=="Far" ? decimal("1e-18") : 1//big(1)
     a = p+k
     r = p*k-d
-    H = [(0,0,-w^4*decimal(h)),(2,0,w^2),(0,2,-b*w^2),
+    H = [(0,0,-(scaled ? 1 : w^4)*decimal(h)),(2,0,w^2),(0,2,-b*w^2),
          (3,0,u*w),(2,1,v*w),(0,3,w),
          (4,0,-r^2-g^2*p^2),(3,1,2*(r*a+g^2*p)),
          (2,2,-a^2-2*r-g^2),(1,3,2*a),(0,4,-1)]
@@ -59,7 +59,7 @@ struct Arc
     z::Vector{BigInt}
 end
 
-function check(a,b,prev,H,D)
+function graph(a,b,prev,H,δ,ρ)
     dx,dy = prev ? (δ,0) : (0,δ)
     F(x,y) = sum(c*x^i*y^j for (i,j,c) in H)
     @assert F(a.x-dx,a.y-dy)*F(a.x+dx,a.y+dy)<0
@@ -77,12 +77,18 @@ function check(a,b,prev,H,D)
     @assert gap*10^10>K*U^3 && q[1]*t[2]*(vert ? 1 : -1)>0
     @assert 4*sum(abs,combine(table,H)) < gap*ρ
 
+    return table, t[2]
+end
+
+function check(a,b,prev,H,D)
+    table,half = graph(a,b,prev,H,δ,ρ)
+    vert = a.vertical
     # Integrate each monomial exactly. M clears the odd denominators.
     terms = vert ? [(i+1,j,c*(12÷(i+1))) for (i,j,c) in D] :
                    [(i,j+1,-c*(12÷(j+1))) for (i,j,c) in D]
     f = combine(table,terms)
     @assert all(iszero,f[301:end])
-    value = 2*t[2]*sum(f[n]*(M÷n) for n in 1:2:299)
+    value = 2*half*sum(f[n]*(M÷n) for n in 1:2:299)
     if !vert
         V(pt) = sum(c*(12÷((i+1)*(j+1)))*pt.x^(i+1)*pt.y^(j+1) for (i,j,c) in D)
         value += M*(V(b)-V(a))
@@ -90,11 +96,9 @@ function check(a,b,prev,H,D)
     value
 end
 
-function main()
-    levels = readlines("data/levels.tsv")
-    @assert length(levels)==35
-    groups = [Arc[] for _ in levels]
-    open(`gzip -dc data/arcs.txt.gz`) do io
+function readarcs(path,n)
+    groups = [Arc[] for _ in 1:n]
+    open(`gzip -dc $path`) do io
         for line in eachline(io)
             row = split(line)
             @assert length(row) in (68,100)
@@ -102,6 +106,13 @@ function main()
             push!(groups[1+parse(Int,row[1])],Arc(Bool(parse(Int,row[2])),x,y,z))
         end
     end
+    groups
+end
+
+function main()
+    levels = readlines("data/levels.tsv")
+    @assert length(levels)==35
+    groups = readarcs("data/arcs.txt.gz",35)
     sections = Dict("Pocket"=>(5,7),"Merged"=>(85,150),"Outer"=>(85,150),
                     "Cap"=>(1500,1600),"Far"=>(50,400))
     for (level,arcs) in zip(levels,groups)
@@ -118,4 +129,4 @@ function main()
         println(level,"  verified (",n," arcs)")
     end
 end
-main()
+abspath(PROGRAM_FILE) == (@__FILE__) && main()

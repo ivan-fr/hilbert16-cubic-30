@@ -2,7 +2,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,booktabs}
 \usepackage[colorlinks=true,urlcolor=blue]{hyperref}
-\title{Thirty limit cycles in a planar cubic family\\ \large A certificate by polynomial graphs on five annuli}
+\title{Thirty hyperbolic limit cycles in a planar cubic family\\ \large A certificate by polynomial graphs on five annuli}
 \author{Ivan Besevic\\ \small Independent researcher}
 \date{December 2026}
 \begin{document}
@@ -11,7 +11,9 @@
 We give rational coefficients and finite certificates for 35 signs of first
 return displacements to first order. They imply at least 30 isolated cycles
 for every $0<\epsilon\le10^{-90}$ via transverse trapping curves. This revisits the bound
-of Gerko~\cite{gerko} with modified parameters. We leave hyperbolicity and exhaustiveness open.
+of Gerko~\cite{gerko} with modified parameters. We then bound local moment derivatives and transfer their signs to the
+logarithms of return multipliers. Fifteen cycles attract and fifteen
+repel. Exhaustiveness remains open.
 \end{abstract}
 
 \section{Statement}
@@ -27,7 +29,7 @@ where subscripts denote homogeneous parts.
 \[
 (\dot x,\dot y)=(-H_y,H_x)+\epsilon\Psi(x,y)(x,y)
 \]
-has at least thirty distinct limit cycles. In particular $\epsilon=10^{-90}$
+has at least thirty distinct hyperbolic limit cycles, fifteen attracting and fifteen repelling. In particular $\epsilon=10^{-90}$
 gives a specific rational field. The first component contains $4y^3$, so the degree
 is three. The proof uses the finite checks below, distributed with the
 \href{https://github.com/ivan-fr/hilbert16-cubic-30}{certificate}.
@@ -161,6 +163,7 @@ correction respectively. Both implementations check every signed sum
 against the accumulated error, using Arb balls or exact integers.
 
 \input{barriers}
+\input{hyperbolicity}
 
 \paragraph{Attribution.} The parameters were varied by continuation from
 Gerko's construction and the perturbation was adjusted. All signs are

@@ -54,3 +54,33 @@ theorem explicitEpsilon :
 theorem collarSpacing : Separation.bands.all (fun a =>
     decide (2 * (10 : Int)^8 * (if a.family = 4 then 10^72 else 1) <
       a.hi - a.lo)) = true := by decide +kernel
+
+-- Each scaled h ± 2r lies strictly inside its own original bracket.
+def containsStrip (b : Separation.Band) (strip : Nat × Int × Int) : Bool :=
+  let (family, h, r) := strip
+  let scale : Int := if family = 4 then 1 else 10^72
+  decide (family = b.family ∧ 10^66 < r ∧ r < 11*10^70 ∧
+          b.lo * scale < h - 2*r ∧ h + 2*r < b.hi * scale)
+
+theorem localStrips : strips.length = 30 ∧
+    (List.zipWith containsStrip Separation.bands strips).all id = true := by
+  decide +kernel
+
+-- The sign at the upper endpoint prescribes the derivative sign.
+def upperSigns := levels.flatMap fun xs => xs.tail.map Prod.snd
+theorem stabilityCounts :
+    upperSigns.count (-1) = 15 ∧ upperSigns.count 1 = 15 := by decide
+
+def hessianBound (a : Nat) := 2*(12*29*a^2+6*6*a+4)
+theorem normalBounds :
+    hessianBound 10 * 10^12 < 10^17 ∧ hessianBound 101 * 10^8 < 10^17 ∧
+    6*101^3 < (10^7 : Nat) ∧ 6*101^2 < (10^5 : Nat) ∧
+    24*101 < (10^4 : Nat) ∧
+    (10^4*10^6 + 2*10^17*10^5)*2*10^6 < (10^29 : Nat) ∧
+    2*22*10^17 < (10^20 : Nat) := by decide
+
+-- Drift over the entire arc list is at most 4*10^13 / epsilonDen.
+theorem hyperbolicityBudgets :
+    2*10^13 < epsilonDen ∧ 4*10^13*10^24 < epsilonDen ∧
+    2*10^11*4*10^13*10^6*10^58 < epsilonDen ∧
+    (2*10^29*4*10^13 + 4*10^24)*10^6*10^39 < epsilonDen := by decide

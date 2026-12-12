@@ -1,0 +1,179 @@
+\section{Hyperbolicity in thirty smaller strips}\label{hyper}
+We now select one hyperbolic cycle per original bracket, using new
+contours and a quantitative derivative estimate. This counts the same
+thirty regions, without assuming uniqueness throughout any such region.
+
+\subsection{Local certificates}
+In each row of \texttt{data/centers.tsv}, the zero-based index gives the
+lower test level in \texttt{levels.tsv}. The remaining entries give
+family, center $h_*$ and radius $r$, both in scaled energy. We have
+$10^{-24}<r<1.1\cdot10^{-19}$ and the closed strip $|h-h_*|\le2r$
+is strictly inside its original bracket. The local return proof uses these smaller strips independently of the trapping curves. The file \texttt{centers.txt.gz} uses the arc format
+above, indexed by center row. The 6,767 arcs give 30 oriented contours.
+If a contour goes around several times we retain that multiplicity in
+all integrals and in the length $L$ in this section.
+
+Let $A_{ij}(h)$ denote the signed area moment of $x^iy^j$ continued
+along the ovals (with multiplicity). Write $A$ for the column of the 15
+moments with $i+j\le4$, and $\ell$ for the coefficient row of $D$.
+Thus $I=\ell A$ is the integral of $\alpha$. The two programs check
+the following, with $\sigma$ the sign at the upper original level:
+\begin{equation}\label{localbounds}
+ \sigma I'(h)>10^{-39}\quad (|h-h_*|\le r),\qquad
+ \pm\sigma I(h_*\pm r)>10^{-58}.
+\end{equation}
+At $h_*$ the same graph test applies with $\delta=10^{-102}$ and
+$\rho=10^{-79}$. For a monomial use
+$V=x^{i+1}y^{j+1}/((i+1)(j+1))$. The dependent derivative is bounded
+by $101^4$, and all first and second derivatives of $V$ by $10^{13}$.
+Hence a per-arc moment error of $10^{-68}$ suffices, since
+$200\cdot101^4\rho+1000\cdot10^{13}\delta<10^{-68}$.
+
+\subsection{Two checks of the local differential system}
+Use $A_f$ for the moment of a polynomial $f$. Normal motion at velocity
+$N$ and the divergence theorem give
+\[
+ A'_f=\oint f\,\frac{ds}{|\nabla H|},\qquad
+ A'_{U H_x+V H_y}=A_{U_x+V_y},\qquad A'_{H f}=h A'_f .
+\]
+Here primes act on the moments of fixed polynomials. The first formula
+uses unsigned arc length: the orientation sign in the area and the
+outward velocity sign cancel. These identities also follow by integrating
+$U\,dy-V\,dx$ in the Hamiltonian orientation.
+
+In \texttt{python/hyperbolic.py}, for each monomial $m$ of degree at most
+four, write $H m$ as a linear combination of the nine monomials with
+both exponents at most two and $U H_x+V H_y$. Use all degree-at-most-five
+monomials for $U$ and only those with $x$ exponent below three for $V$.
+The 45 coefficient equations up to degree eight are solved with certified
+balls. With $B$ the remainder rows and $C$ the divergence rows this gives
+$(h\,\mathrm{Id}-B)A'=CA$.
+
+Independently, \texttt{julia/hyperbolic.jl} solves directly for the 45
+moment derivatives through degree eight, denoted by $Z$. Use the nine
+equations $A'_{Hm}-h A'_m=0$ on the remainder monomials and the 36
+divergence equations on the above choices for $U,V$. For $z=(h-h_*)/r$
+the system reads
+\[
+ E Z+rz P A'=G A ,
+\]
+where $E$ is evaluated at the center, $P$ selects the nine derivatives
+with a minus sign, and $G$ gives the divergences. The first 15 entries
+of $Z$ are $A'$.
+
+Both constructions give
+\[
+ (\mathrm{Id}+z Q)\frac{dA}{dz}=V_0 A,\qquad
+ a_n=\frac{V_0-(n-1)Q}{n}\,a_{n-1},\quad
+ A=\sum_{n\ge0}a_n z^n .
+\]
+For Python, $Q=r(h_*\mathrm{Id}-B)^{-1}$ and $V_0=QC$.
+Julia takes the first 15 rows of the two products
+$rE^{-1}P$ and $rE^{-1}G$.
+In either case $\|Q\|+\|V_0\|<1/20$ in the norm used by that program.
+The recurrence contracts geometrically. The series solves
+the nonsingular initial value problem, and uniqueness identifies the
+sum with the moments. On $[-1,1]$ a lower bound for
+$\sigma\,dI/dz$ is
+\[
+ b_*=\sigma\ell a_1-\sum_{n\ge2}n|\ell a_n|.
+\]
+Checking $b_*>r\,10^{-39}$ and $b_*-|\ell a_0|>10^{-58}$ proves
+\eqref{localbounds} by integration. Python uses the entrywise sum norm,
+50 terms and the explicit remaining bound
+$\|\ell\|\|a_{50}\|\sum_{j\ge1}(50+j)q^j$ with
+$q=\|Q\|+\|V_0\|$.
+
+For Julia use the vector maximum norm and induced row sum norm.
+All matrices here are described after removing integer scale factors.
+A floating-point inverse supplies only a guess $Y$, rounded on a
+$10^{-150}$ grid. Exact integers verify
+$\|Y E-\mathrm{Id}\|<10^{-120}$ and $\|Y\|<10^{45}$.
+Thus $E$ is invertible, $\|E^{-1}\|<2\cdot10^{45}$, and replacing
+$E^{-1}$ by $Y$ in the two products costs less than $10^{-90}$ per
+matrix, including truncation, since $\|G\|\le5$ and $\|P\|=1$.
+The sum of the computed norms is below $1/25$.
+The initial vector error is at most $500\cdot10^{-68}+10^{-150}$.
+Every stored coefficient vector has norm below $10^{19}$. The error
+stays below $10^{-64}$ by induction, since each step costs at most
+\[
+ 10^{-64}/20+2\cdot10^{-90}\cdot10^{19}+10^{-150}<10^{-64}.
+\]
+With $\|\ell\|<6$, all rounding errors through degree 80 including
+the constant term, and the remaining derivative tail, together cost
+less than $10^{-59}$:
+\[
+ 6(1+\textstyle\sum_{n=1}^{80} n)10^{-64}
+ +6\cdot10^{20}\cdot100\cdot20^{-81}<10^{-59}.
+\]
+Julia subtracts this allowance before testing either inequality.
+
+\subsection{From the integral derivative to a multiplier}
+Both gradient covers in Section~\ref{barriers} enforce stronger bounds:
+$|\nabla H|>10^{-6}$ everywhere needed and $>10^{-4}$ outside the
+open coordinate box of radius 10. Consequently on the relevant bands
+within coordinate radius 101,
+\[
+ |N|<10^6,\quad \|\mathrm{D}N\|<10^{17},\quad
+ |\alpha|<10^7,\quad |D|<10^5,\quad |\nabla D|<10^4 .
+\]
+Indeed on radius $a$ the Hessian norm is at most
+$2(12\cdot29a^2+6\cdot6a+4)$; use $a=10$ or $101$ in the two cases.
+For $\alpha$ each coefficient of $\Psi$ has modulus below $1/2$.
+
+Let $C$ be the certified center contour parametrized at unit speed,
+and now use $F(s,t)=\Phi_N^t(C(s))$ for $|t|\le2r$. Then $H(F)=h_*+t$.
+The displacement is at most $2r\,10^6<1/2$, so the local box suffices
+by first exit. As before this gives collar coordinates, repeated with
+the contour, and $|F_s|\le\exp(2r\,10^{17})<2$.
+Write $F^*\alpha=a\,ds+b\,dt$. Then
+\[
+ K=\partial_t a-\partial_s b=D(F)\det(N,F_s),\qquad
+ I'(h_*+t)=\int_0^L K(s,t)\,ds .
+\]
+The Jacobian determinant in $K$ evolves with logarithmic derivative
+$\operatorname{div}N$ along $t$ by the variational equation. Hence
+$|K|\le2\cdot10^{11}$ and
+\[
+ |\partial_tK|\le
+ 2\cdot10^6(10^4\,10^6+10^5\cdot2\cdot10^{17})<10^{29}.
+\]
+
+The perturbed trajectories satisfy $\beta=0$ along their tangents, so
+\[
+ t'=g(s,t)=\frac{\epsilon a}{1-\epsilon b}.
+\]
+Here $s$ increases in forward time since $\det(F_s,N)<0$ and
+$1-\epsilon b>0$. From $|b|\le10^{13}$, $|a|\le2\cdot10^7$ and
+$L<10^6$, starting at $t(0)=u\in[-r,r]$ gives
+$|t(s)-u|\le d_*=4\cdot10^{13}\epsilon<r$ over the whole list.
+For $\Delta=t(L)-u$, integrate $a+b t'$ using the primitive
+$\int_u^{t(s)} b(s,v)\,dv$. Periodicity in $s$ yields
+\[
+ \Delta/\epsilon-\int_u^{u+\Delta} b(0,v)\,dv
+ = I(h_*+u)+\int_0^L\int_u^{t(s)} K(s,v)\,dv\,ds .
+\]
+The left side has the sign of $\Delta$. The double integral has modulus
+at most $10^6\cdot2\cdot10^{11}d_*<10^{-58}$.
+Thus \eqref{localbounds} gives a fixed point in the open interval.
+
+At any such fixed point the scalar variational equation gives the
+positive return multiplier $M$. Differentiating $g$ and integrating
+the total derivative of $-\log(1-\epsilon b(s,t(s)))$, which has zero
+endpoint difference, gives
+\[
+ \frac{\log M}{\epsilon}=\int_0^L
+ \frac{K(s,t(s))}{1-\epsilon b(s,t(s))}\,ds .
+\]
+Consequently
+\[
+ \left|\frac{\log M}{\epsilon}-I'(h_*+u)\right|
+ \le10^6(2\cdot10^{29}d_*+4\cdot10^{24}\epsilon)<10^{-41}.
+\]
+Thus $\sigma\log M>0$. If the contour repeats a primitive turn, the
+one-turn scalar return is increasing by uniqueness, so a fixed point
+of its iterate is already fixed after one turn. Its multiplier is the
+positive root of the iterate multiplier and has the same stability.
+The 30 strips lie in distinct brackets on the selected annuli.
+The upper signs therefore give 15 attracting and 15 repelling
+hyperbolic cycles for every stated $\epsilon$.

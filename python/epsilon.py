@@ -48,7 +48,9 @@ def cover(far):
             - 2 * q * (2 * z + (p - k) * x)
             - 2 * g * g * x * x * z
         )
-        if abs(gx) > R("1e-10") or abs(gz) > R("1e-10"):
+        # Either transformed component is at most twice the gradient norm.
+        limit = R("2e-6") if abs(x) < 10 and abs(y) < 10 else R("2e-4")
+        if abs(gx) > limit or abs(gz) > limit:
             return 1
         h = energy(x, z)
         if far:
