@@ -4,7 +4,13 @@
 
 **Ivan Besevic** · Independent researcher · [ORCID](https://orcid.org/0009-0004-4124-1465)
 
-For every $0 < \varepsilon \le 10^{-90}$, the cubic family below has **at least 30 distinct hyperbolic limit cycles, 15 attracting and 15 repelling**. This gives another witness for $H(3)\ge 30$. The [proof](paper/main.tex) combines transverse barriers, local moment derivatives and a bound on the return multiplier. A compiled PDF is available as the `cubic-30-paper` artifact of [successful CI runs](https://github.com/ivan-fr/hilbert16-cubic-30/actions/workflows/verify.yml).
+For every $0 < \varepsilon \le 10^{-90}$, the cubic family below has **at least 30 distinct hyperbolic limit cycles, 15 attracting and 15 repelling**. This gives another witness for $H(3)\ge 30$. The [proof](paper/main.tex) combines transverse barriers, local moment derivatives and a bound on the return multiplier.
+
+**[Explore the 30 cycles](https://ivan-fr.github.io/hilbert16-cubic-30/)** · **[Read the paper (PDF)](paper/main.pdf)** · [Download the PDF](https://raw.githubusercontent.com/ivan-fr/hilbert16-cubic-30/main/paper/main.pdf)
+
+[![Phase portrait of the cubic field showing the saddle, cycles 1–29 and the far cycle at a separate scale](docs/cycles-30.png)](https://ivan-fr.github.io/hilbert16-cubic-30/)
+
+*Teal marks attracting cycles and orange marks repelling cycles. The plot uses the certified reference ovals. Select a cycle in the interactive view to see its full contour or zoom in on its section.*
 
 [Alex Gerko's preprint](https://hexagonmath.org/2612.01066v1) already reports exactly 30 hyperbolic limit cycles for a specific field. We adapted that construction by varying the Hamiltonian parameters by continuation and adjusting the perturbation. Here the contribution is a different rational witness with direct graph-based checks. We make no priority claim and leave the exact count open for this family.
 
@@ -73,7 +79,8 @@ Lean and Julia check the signs of the quartic Bernstein coefficients on the rect
 
 | Directory | Contents |
 |---|---|
-| [paper/](paper/) | Mathematical argument and error estimates |
+| [paper/](paper/) | [Compiled paper](paper/main.pdf), LaTeX source and error estimates |
+| [docs/](docs/) | Interactive phase portrait and static figure |
 | [data/](data/) | Rational parameters, levels, arcs and SHA-256 checksums |
 | [python/](python/) | Interval verifiers and Python dependencies |
 | [julia/](julia/) | Exact integer verifier |
