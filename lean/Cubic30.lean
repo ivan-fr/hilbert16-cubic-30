@@ -1,4 +1,5 @@
 import Input
+import Pairs
 
 def alternating : List (Int × Int) → Bool
   | [] => false

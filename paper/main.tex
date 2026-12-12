@@ -101,6 +101,25 @@ displacement is nonzero at the endpoints. Each resulting orbit meets the
 section once per turn. The disjoint open intervals and disjoint annular
 neighborhoods therefore give $10+12+5+2+1=30$ distinct cycles.
 
+\paragraph{Pairwise check.}
+Of the $\binom{30}{2}=435$ pairs of open brackets, 381 have a strict
+energy gap and 44 share only an excluded endpoint. These comparisons
+concern section coordinates. Energy need not be constant on a perturbed
+orbit. On one annulus distinct fixed points give distinct cycles by
+the one-turn property. Across annuli the extended neighborhoods are
+disjoint. The ten overlapping pairs each join Pocket to Outer at
+negative heights. Their sections lie on opposite sides of the rectangle.
+
+As an additional exact boundary check, split the base at the origin.
+On each of the five segments parameterized affinely by $t\in[0,1]$,
+write the restriction of $H$ as $\sum_{j=0}^4 c_j\binom4j t^j(1-t)^{4-j}$.
+Evaluation at $t=i/4$ for $0\le i\le4$ determines the coefficients
+uniquely by interpolation. Julia solves this system over the rationals.
+Lean checks the integer inequalities using the inverse matrix scaled
+by 36 and a common positive energy denominator. All $c_j\ge0$, so the
+boundary excludes every negative level. The passage to sufficiently
+small perturbations uses the disjoint neighborhoods above.
+
 \section{Checking the signs}
 Use $w=10^{-18}$ on Far and 1 elsewhere. In scaled coordinates replace
 the energy, density and level by

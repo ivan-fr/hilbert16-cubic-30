@@ -16,8 +16,11 @@ def scaled(s, digits):
 data = Path(__file__).resolve().parents[1] / "data"
 rows = map(str.split, (data / "levels.tsv").read_text().splitlines())
 groups = []
-for name, group in groupby(rows, lambda row: row[0]):
-    if name not in ("Pocket", "Outer", "Merged", "Cap", "Far"):
+families = ("Pocket", "Outer", "Merged", "Cap", "Far")
+for expected, (name, group) in zip(
+    families, groupby(rows, lambda row: row[0]), strict=True
+):
+    if name != expected:
         raise ValueError(name)
     pairs = [(scaled(h, 18), int(sign)) for _, h, sign in group]
     groups.append(f"  -- {name}\n  {pairs}")

@@ -32,6 +32,18 @@ On a regular oval the first-order energy displacement is the integral of $\Psi(x
 | Far | 2 | − | 1 |
 | **Total** | **35** | | **30** |
 
+## Pairwise disjointness
+
+[Lean](lean/Pairs.lean), [Julia](julia/pairs.jl) and [Python](python/pairs.py) enumerate all **435 unordered pairs** of open return brackets. The [report](data/pairs.csv) lists two one-based bracket indices in table order and the separation reason. Within a family, indices increase with energy.
+
+| Reason | Pairs | Why the two selected cycles are distinct |
+|---|---:|---|
+| `gap` | 381 | One bracket ends strictly below the other. |
+| `touch` | 44 | The shared endpoint has nonzero displacement and belongs to neither open bracket. |
+| `rectangle` | 10 | Pocket and Outer overlap in energy on opposite sides of a nonnegative-energy boundary. |
+
+Lean and Julia check the signs of the quartic Bernstein coefficients on the rectangle boundary. Python uses interval subdivision and a bound on the base. CI compares every row and checks that every index pair occurs exactly once. The proof transfers these separations to cycles through one-turn return maps for sufficiently small positive perturbations. No numerical distance between perturbed trajectories is claimed.
+
 ## Repository guide
 
 | Directory | Contents |
@@ -45,7 +57,7 @@ On a regular oval the first-order energy displacement is the integral of $\Psi(x
 
 ## Reproduce the checks
 
-Run from the repository root with Python 3.12, Julia with gzip on PATH, and Lean via elan. The Julia check uses only Base. On macOS replace `sha256sum` with `shasum -a 256`.
+Run from the repository root with Python 3.12, Julia with gzip on PATH, and Lean via elan. Julia uses only its standard library. On macOS replace `sha256sum` with `shasum -a 256`.
 
 ```sh
 sha256sum -c data/SHA256SUMS
@@ -59,6 +71,9 @@ python python/verify.py
 julia --startup-file=no julia/verify.jl
 python lean/bind.py
 (cd lean && lake build && lake env lean Audit.lean > .lake/actual.txt && diff -u expected.txt .lake/actual.txt)
+python -m python.pairs | diff -u data/pairs.csv -
+julia --startup-file=no julia/pairs.jl | diff -u data/pairs.csv -
+(cd lean && lake env lean --run Report.lean) | diff -u data/pairs.csv -
 ```
 
 * [mpmath.iv](python/sections.py) checks monotonic sections, energy coverage, rectangle walls and the ordered sign table. [FLINT](python/critical.py) uses rational elimination and certified root isolation to exclude obstructing critical values.

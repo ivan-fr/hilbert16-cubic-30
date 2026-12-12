@@ -6,13 +6,7 @@ const ρ = U ÷ big(10)^68
 const M = foldl(lcm, big(1):big(300))
 const unit = 12*K*U^4*M
 
-function decimal(s)
-    a = split(s, 'e')
-    m = split(first(a), '.')
-    e = length(a)==1 ? 0 : parse(Int,a[2])
-    e -= length(m)==1 ? 0 : length(m[2])
-    parse(BigInt, join(m)) * (big(10)//1)^e
-end
+include("decimal.jl")
 
 function coefficients(family, h)
     p,k,g,d,u,v,b,L,N,X,Y,T,C = decimal.(readlines("data/params.txt"))

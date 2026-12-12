@@ -5,3 +5,6 @@ import Cubic30
 #print axioms coefficientBounds
 #print axioms radialWeight
 #print axioms budgets
+#print axioms Separation.rectangle
+#print axioms Separation.classification
+#print axioms Separation.pairCertificate

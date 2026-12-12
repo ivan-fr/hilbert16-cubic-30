@@ -3,4 +3,4 @@ defaultTargets = ["Cubic30"]
 
 [[lean_lib]]
 name = "Cubic30"
-roots = ["Input", "Cubic30"]
+roots = ["Input", "Pairs", "Cubic30"]

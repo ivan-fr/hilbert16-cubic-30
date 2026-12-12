@@ -4,3 +4,6 @@
 'coefficientBounds' depends on axioms: [propext]
 'radialWeight' depends on axioms: [propext, Quot.sound]
 'budgets' does not depend on any axioms
+'Separation.rectangle' depends on axioms: [propext]
+'Separation.classification' depends on axioms: [propext]
+'Separation.pairCertificate' depends on axioms: [propext]
