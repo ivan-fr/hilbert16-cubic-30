@@ -1,0 +1,170 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\title{Thirty limit cycles in a planar cubic family\\ \large A certificate by polynomial graphs on five annuli}
+\author{Ivan Besevic\\ \small Independent researcher}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give rational coefficients and finite certificates for 35 signs of first
+return displacements to first order. They imply at least 30 isolated cycles
+for all sufficiently small positive perturbations. This revisits the bound
+of Gerko~\cite{gerko} with modified parameters. We neither give a numerical
+perturbation threshold nor address hyperbolicity or exhaustiveness.
+\end{abstract}
+
+\section{Statement}
+Read $p,k,g,d,u,v,b,L,N,X,Y,T,C$ in this order as the exact rationals in
+\texttt{data/params.txt}. Put
+\begin{align*}
+H&=x^2-by^2+ux^3+vx^2y+y^3-((y-px)(y-kx)-dx^2)^2-g^2x^2(y-px)^2,\\
+D&=C+Lx+Ny+Xx^2+Yxy+Ty^2,\qquad
+\Psi=\sum_{j=0}^2D_j/(j+2),
+\end{align*}
+where subscripts denote homogeneous parts.
+\textbf{Theorem.} There exists $\epsilon_0>0$ such that for every
+$0<\epsilon<\epsilon_0$, the field
+\[
+(\dot x,\dot y)=(-H_y,H_x)+\epsilon\Psi(x,y)(x,y)
+\]
+has at least thirty distinct limit cycles. In particular we may take
+$\epsilon$ rational. The first component contains $4y^3$, so the degree
+is three. The proof uses the finite checks below, distributed with the
+\href{https://github.com/ivan-fr/hilbert16-cubic-30}{certificate}.
+
+\section{Continuing the ovals}
+The quartic part is strictly negative off the origin. Indeed $g,d>0$,
+and vanishing of the last square forces $x=0$ or $y=px$, in either case
+making the preceding square nonzero off the origin. Thus $H$ is proper.
+The following sections specify the components. Coordinates in the last
+row only are scaled by $10^{-18}$, with heights still shown in original units.
+\begin{center}
+\begin{tabular}{lcccr}
+\toprule
+Family & Height interval & $x$ & $y$ interval & Sign changes\\
+\midrule
+Pocket & $[-8\cdot10^{-6},-7.8125\cdot10^{-9}]$ & 0 & $(.05,.07)$ &10\\
+Outer & $[-1,-7.8125\cdot10^{-9}]$ & 0 & $(.85,1.5)$ &12\\
+Merged & $[2\cdot10^{-9},10^{-4}]$ & 0 & $(.85,1.5)$ &5\\
+Cap & $[37.6,110]$ &10& $(15,16)$ &2\\
+Far & $[-10^{73},-10^{71}]$ &0& $(.5,4)$ &1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The section tests enclose the endpoint energies and bound $H_y$ away
+from zero, positive on Pocket and negative elsewhere. On the rectangle
+$[-.04,.04]\times[0,.12]$ the sides and roof have positive energy by
+interval subdivision. The base has $H=x^2(1+ux-((pk-d)^2+g^2p^2)x^2)\ge0$.
+This separates the two overlapping negative bands.
+
+For completeness, at $x=0$, $H_x=2(p+k)y^3$. For $x\ne0$, set $t=y/x$
+and write $H=\sum_{n=2}^4 x^nf_n(t)$. At a critical point the vector
+$(1,x,x^2)$ is orthogonal to the rows $(nf_n-tf_n')$ and $(f_n')$.
+Their cross product $(A,B,E)$ gives $B^2-AE=0$, also in the rank-deficient
+case. Exact computation gives degree eight and coprimality with $A$,
+so $x=B/A$. Certified root isolation gives two nonreal roots and six
+real candidates. The only negative candidate lies inside the rectangle,
+with height between $-1$ and $-8\cdot10^{-6}$. The others have heights
+in $(10^{-4},37.6)$ or above 110. See \texttt{critical.py} and
+\texttt{sections.py}.
+
+Consequently each band, restricted to the indicated side of the rectangle
+when necessary, is compact and regular. Flow by $\nabla H/|\nabla H|^2$
+identifies its level sets. Connected components of each level are circles,
+and each section selects a continuous family by transversality. This gives
+five pairwise disjoint compact annuli, extendible slightly at both ends.
+
+\section{From the integral to isolated cycles}
+Along the unperturbed flow the first energy variation per turn is
+\[
+ I(h)=\oint\Psi(x\,dy-y\,dx)=\oint V_y\,dy,\qquad
+ V=\sum_{i,j}\frac{D_{ij}x^{i+1}y^{j+1}}{(i+1)(j+1)},
+\]
+where $D_{ij}$ denotes a monomial coefficient. Indeed the first integrand
+is $\Psi(xH_x+yH_y)\,dt$ and both forms have exterior derivative
+$D\,dx\wedge dy$ by homogeneity. Orient all integrals by the flow.
+On each extended annulus use the section energy as coordinate.
+Analytic dependence on initial conditions and parameters and transversality
+give a one-turn analytic return map on the original compact band for all
+sufficiently small perturbations. For instance one can use an angular
+coordinate from the circle trivialization with the section at angle zero.
+The angular velocity stays positive after choosing its orientation.
+Integrating $\dot H=\epsilon\Psi(xH_x+yH_y)$ up to return gives displacement
+$\epsilon I(h)+O(\epsilon^2)$.
+
+The strict signs in \texttt{data/levels.tsv}, proved below, persist for a
+common sufficiently small positive $\epsilon$ by finiteness. Consecutive
+opposite signs force an interior fixed point, isolated since the analytic
+displacement is nonzero at the endpoints. Each resulting orbit meets the
+section once per turn. The disjoint open intervals and disjoint annular
+neighborhoods therefore give $10+12+5+2+1=30$ distinct cycles.
+
+\section{Checking the signs}
+Use $w=10^{-18}$ on Far and 1 elsewhere. In scaled coordinates replace
+the energy, density and level by
+\[
+  w^4 H(x/w,y/w),\qquad w^2D(x/w,y/w),\qquad w^4h.
+\]
+This preserves orientation
+and multiplies the integral by $w^4>0$. Below all symbols refer to these
+scaled quantities. On the box of radius 101 in maximum norm the following
+generous componentwise bounds follow by expansion using
+$|u|<2, |v|<3$ and all other parameter moduli below 1:
+\[
+ |\nabla H|_\infty,\ \max |H_{ij}^{\prime\prime}|<10^9,\quad
+ |D|<10^6,\quad |\nabla V|_\infty,\ \max |V_{ij}^{\prime\prime}|<10^8 .
+\]
+For example the sum of absolute quartic coefficients is at most
+$5^2+2^2=29$, and the six terms of $D$ each have coefficient modulus
+below one.
+
+Each cyclic list of arcs specifies nominal vertices and polynomials
+$P(s)$ on $[-1,1]$. Put $\delta=10^{-95}$ and $\rho=10^{-68}$.
+At every vertex hold the previous independent coordinate fixed (always
+$x$ at the first vertex). Strict opposite signs of $H-h$ at offsets
+$\pm\delta$ in the other coordinate give an exact vertex. Choose it once
+for both arcs. The first vertex is on the prescribed section.
+
+On each arc let $t$ interpolate the nominal independent coordinates
+and $z=P$ the dependent coordinate. Write $\|\cdot\|$ for the coefficient
+one-norm. The verifiers check $\|t\|,\|P\|<100$, $|t'|>\delta$,
+endpoint discrepancies in $z$ below $\rho/2$, and, with $q=H_z(t,P)$,
+\[
+ m=|q_0|-\sum_{j>0}|q_j|>10^{-10},\qquad
+ \|H(t,P)-h\|<m\rho/4 .
+\]
+Replacing $t$ by the affine interpolation of the exact vertices changes
+both $t$ and $t'$ by at most $\delta$. The residual at $P$ increases by
+at most $10^9\delta<m\rho/4$. Throughout the tube $|z-P|\le\rho$ the
+transverse derivative changes from $q$ by at most
+$10^9(\delta+\rho)<m/2$. Thus the two faces bracket a unique regular
+graph, containing the chosen endpoints. The checked signs
+$t'q_0<0$ for independent $x$ and $t'q_0>0$ for independent $y$
+make every arc follow the flow. Gluing gives a positive integer number
+of turns on the selected circle, which suffices for the sign.
+
+For independent $y$ integrate $V_y\,dy$ using the nominal polynomial
+graph. For independent $x$ use the nominal endpoint difference of $V$
+minus the integral of $V_x\,dx$. Each polynomial integral uses the moments
+$2/(j+1)$ for even $j$ and zero otherwise. The derivative in the dependent
+variable of either integrand coefficient is $D$. Hence the error per arc
+is at most
+\[
+ 200(10^6\rho+10^8\delta)+2\cdot10^8\delta+4\cdot10^8\delta<10^{-57},
+\]
+using nominal variation at most 200, slope correction and endpoint
+correction respectively. Both implementations check every signed sum
+against the accumulated error, using Arb balls or exact integers.
+
+\paragraph{Attribution.} The parameters were varied by continuation from
+Gerko's construction and the perturbation was adjusted. All signs are
+rechecked here. ChatGPT (OpenAI) assisted with code and exposition.
+\begin{thebibliography}{1}
+\bibitem{gerko} A. Gerko, \emph{A rational planar cubic vector field with
+exactly 30 limit cycles}, Hexagon, 10 December 2026,
+\href{https://hexagonmath.org/2612.01066v1}{2612.01066v1},
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{thebibliography}
+\end{document}

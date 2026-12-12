@@ -1,0 +1,6 @@
+'orderedSigns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'splitCount' does not depend on any axioms
+'totalCount' does not depend on any axioms
+'coefficientBounds' depends on axioms: [propext]
+'radialWeight' depends on axioms: [propext, Quot.sound]
+'budgets' does not depend on any axioms

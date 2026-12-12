@@ -1,0 +1,6 @@
+name = "cubic30"
+defaultTargets = ["Cubic30"]
+
+[[lean_lib]]
+name = "Cubic30"
+roots = ["Input", "Cubic30"]

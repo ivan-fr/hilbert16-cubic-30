@@ -1,0 +1,30 @@
+"""Generate Lean integer input from exact decimal data, or check it for drift."""
+
+from fractions import Fraction
+from itertools import groupby
+from pathlib import Path
+import sys
+
+
+def scaled(s, digits):
+    n = Fraction(s) * 10**digits
+    if n.denominator != 1:
+        raise ValueError(s)
+    return int(n)
+
+
+rows = map(str.split, Path("data/levels.tsv").read_text().splitlines())
+groups = []
+for name, group in groupby(rows, lambda row: row[0]):
+    if name not in ("Pocket", "Outer", "Merged", "Cap", "Far"):
+        raise ValueError(name)
+    pairs = [(scaled(h, 18), int(sign)) for _, h, sign in group]
+    groups.append(f"  -- {name}\n  {pairs}")
+source = "def levels : List (List (Int × Int)) := [\n" + ",\n".join(groups) + "\n]\n"
+params = Path("data/params.txt").read_text().split()
+source += f"def params : List Int := {[scaled(s, 90) for s in params]}\n"
+target = Path("Input.lean")
+if sys.argv[1:] == ["--write"]:
+    target.write_text(source)
+elif target.read_text() != source:
+    raise SystemExit("Lean input mismatch")
