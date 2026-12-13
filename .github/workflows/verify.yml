@@ -43,6 +43,7 @@ jobs:
       - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
         with:
           version: '1.11'
+      - run: julia --startup-file=no julia/sections.jl
       - run: julia --startup-file=no julia/verify.jl
       - name: Check the 435 pair classifications
         id: pairs

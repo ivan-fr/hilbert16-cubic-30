@@ -100,6 +100,7 @@ python python/sections.py
 python python/critical.py
 python -m unittest discover -s tests
 python python/verify.py
+julia --startup-file=no julia/sections.jl
 julia --startup-file=no julia/verify.jl
 python -m python.epsilon
 julia --startup-file=no julia/epsilon.jl
@@ -113,7 +114,7 @@ julia --startup-file=no julia/pairs.jl | diff -u data/pairs.csv -
 (cd lean && lake env lean --run Report.lean) | diff -u data/pairs.csv -
 ```
 
-* [mpmath.iv](python/sections.py) checks monotonic sections, energy coverage, rectangle walls and the ordered sign table. [FLINT](python/critical.py) uses rational elimination and certified root isolation to exclude obstructing critical values.
+* [mpmath.iv](python/sections.py) checks monotonic sections, energy coverage, rectangle walls and the ordered sign table, and [FLINT](python/critical.py) uses rational elimination and certified root isolation to exclude obstructing critical values. Independently, [Julia](julia/sections.jl) verifies all five sections via exact rational Bernstein coefficients and all critical points via an exact rational Sturm sequence over `BigInt`.
 * [Python / Arb](python/verify.py) and [Julia / BigInt](julia/verify.jl) independently check the same 7,818 arcs, vertex brackets, graph residuals, orientation, joins, integral error budgets and final signs. [Mutation tests](tests/test_verify.py) exercise rejection of a wrong vertex, polynomial or sign.
 * [Lean 4](lean/Cubic30.lean) checks ordered alternation, counts, parameter bounds, the radial monomial weight and numerical error inequalities. [Input binding](lean/bind.py) compares the Lean integers to the exact data. The analytic barrier argument and integral evaluation are outside the Lean formalization.
 * To build the [note](paper/main.tex), run `cd paper` and `pdflatex main.tex` twice.
