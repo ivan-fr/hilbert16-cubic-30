@@ -1,0 +1,419 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy]{hyperref}
+
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{slate}{HTML}{4A5568}
+
+\hypersetup{
+  pdfauthor={Ivan Bešević},
+  pdftitle={Thirty Hyperbolic Limit Cycles in an Explicit Planar Cubic Vector Field},
+  pdfsubject={Hilbert's 16th Problem, Planar Cubic Systems, H(3) >= 30},
+  pdfkeywords={Hilbert's sixteenth problem, cubic vector fields, limit cycles, Abelian integrals, Picard-Fuchs equations, computer-assisted proof}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Id}{\mathrm{Id}}
+
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.75}
+
+\title{\bfseries Thirty Hyperbolic Limit Cycles in an Explicit Planar Cubic Vector Field}
+\author{Ivan Be\v{s}evi\'{c}\thanks{ORCID: \href{https://orcid.org/0009-0004-4124-1465}{0009-0004-4124-1465}.}\\[-0.2em]
+  \small Independent Researcher}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct an explicit rational thirteen-parameter family of planar cubic polynomial vector fields of near-Hamiltonian type and prove that for every perturbation parameter $0<\varepsilon\le 10^{-90}$ the system possesses at least $30$ distinct hyperbolic limit cycles, of which $15$ are attracting and $15$ are repelling. In particular, $\varepsilon = 10^{-90}$ furnishes a concrete rational cubic vector field witnessing the lower bound $H(3)\ge 30$ for Hilbert's sixteenth problem. The construction revisits the configuration of Gerko~\cite{gerko} with modified parameters obtained by continuation and replaces the proof architecture with direct polynomial-graph contour certificates on five pairwise disjoint compact annuli. First-order return displacements are certified at $35$ strictly alternating energy levels ($7{,}818$ polynomial arcs) with margins exceeding $10^{-45}$ against a normalized transverse barrier error of at most $8\times 10^{-59}$. Hyperbolicity is then proved on $30$ localized energy strips ($6{,}767$ arcs) via two independent Picard--Fuchs moment-derivative formulations guaranteeing $|I'(h)|>10^{-39}$, transferred to the logarithms of Poincar\'e return multipliers with error below $10^{-41}$. All finite numerical, algebraic, and combinatorial steps are independently verified by Python/Arb, exact integer and rational Bernstein--Sturm arithmetic in Julia, and kernel-checked Lean~4 proofs. Whether the exact limit-cycle count equals $30$ remains open.
+
+\medskip
+\noindent\textbf{MSC 2020:} 34C07, 34C08, 37C27, 65G20.\\
+\noindent\textbf{Keywords:} Hilbert's sixteenth problem; planar cubic vector fields; hyperbolic limit cycles; Abelian integrals; Picard--Fuchs equations; transverse barriers; computer-assisted proof.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+The second part of Hilbert's sixteenth problem~\cite{hilbert1900} asks for an upper bound $H(n)$ on the number of limit cycles---isolated periodic orbits---of a planar polynomial vector field
+\[
+  \dot{x} = P(x,y), \qquad \dot{y} = Q(x,y), \qquad \max(\deg P, \deg Q) = n,
+\]
+as well as a characterization of their possible relative configurations. Although finiteness of the number of limit cycles for any individual polynomial vector field was established by Ilyashenko and \'Ecalle (see the survey~\cite{ilyashenko2002}), the uniform finiteness of $H(n)$ remains open even for quadratic systems ($n=2$).
+
+For planar cubic vector fields ($n=3$), lower bounds on $H(3)$ have progressed through successive refinements of local focus bifurcations, symmetric near-Hamiltonian perturbations, and Abelian integral zero-counting. Sibirski\u{\i}~\cite{sibirskii1965} proved $H(3)\ge 5$ via small-amplitude focus bifurcations, and Li and Huang~\cite{lihuang1987} raised the bound to $H(3)\ge 11$ by constructing compound-eye bifurcations of a perturbed Hamiltonian system. Subsequent refinements established $H(3)\ge 12$ via $\mathbb{Z}_2$-equivariant focus bifurcations (Yu and Han~\cite{yuhan2005}) and $H(3)\ge 13$ via Abelian integrals near a cubic Hamiltonian center (Li, Liu, and Yang~\cite{liliuyang2009}). More recently, computer-assisted global constructions have dramatically expanded the accessible range: Gerko~\cite{gerko} announced a rational planar cubic vector field with $30$ hyperbolic limit cycles, establishing $H(3)\ge 30$ (Figure~\ref{fig:progression}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig3_h3_progression.pdf}
+  \caption{(a)~Historical progression of proven lower bounds on the cubic Hilbert number $H(3)$ from classical asymptotic perturbation constructions~\cite{sibirskii1965,lihuang1987,yuhan2005,liliuyang2009} to recent explicit computer-assisted rational witnesses~\cite{gerko}. (b)~Distribution of the $30$ certified hyperbolic limit cycles in Theorem~\ref{thm:main} across the five pairwise disjoint compact annuli, showing the balanced global split of $15$ attracting and $15$ repelling cycles.}
+  \label{fig:progression}
+\end{figure}
+
+In this paper we present an independent rational witness for $H(3)\ge 30$ obtained by continuing the Hamiltonian parameters of~\cite{gerko} and adjusting the dissipative perturbation. We make no priority claim over~\cite{gerko}; rather, our contribution is a distinct explicit rational family equipped with a self-contained, elementary, and independently reproducible proof of existence, disjointness, and strict hyperbolicity across the explicit non-asymptotic perturbation interval $0<\varepsilon\le 10^{-90}$. Specifically:
+\begin{enumerate}
+  \item \emph{Direct polynomial-graph contour certification.} Each of the $35$ unperturbed reference ovals is encoded as a cyclic chain of univariate polynomial graphs ($7{,}818$ arcs in total) certified to enclose an exact level curve of $H$ inside a uniform tube of half-width $\rho=10^{-68}$ with certified per-arc integration error below $10^{-57}$.
+  \item \emph{Explicit transverse trapping barriers.} Rather than invoking an unspecified sufficiently small $\varepsilon>0$, we construct embedded collar coordinates around every reference oval and prove quantitative crossing estimates yielding $30$ pairwise disjoint compact trapping annuli for every $0<\varepsilon\le 10^{-90}$.
+  \item \emph{Picard--Fuchs hyperbolicity transfer.} On $30$ narrowed energy strips centered inside the trapping brackets ($6{,}767$ arcs), two independent Picard--Fuchs moment systems certify strict monotonicity of the Abelian integral with $|I'(h)|>10^{-39}$, which transfers to the logarithm of the Poincar\'e return multiplier with error below $10^{-41}$.
+  \item \emph{Triple-redundant verification.} Every finite algebraic, interval, and combinatorial assertion is checked independently in Python (using Arb, FLINT, and \texttt{mpmath}), in standard-library Julia (using exact \texttt{BigInt} rational, Bernstein, and Sturm arithmetic), and in Lean~4 (kernel-checked proofs with explicit data binding and axiom audit).
+\end{enumerate}
+
+The exact total number of limit cycles in our family is not claimed to be $30$; ruling out additional cycles outside the $30$ certified strips remains an open problem.
+
+\section{Explicit Cubic Family and Main Theorem}\label{sec:statement}
+
+Let the thirteen rational parameters $p, k, g, d, u, v, b, L, N, X, Y, T, C \in \Q$ be the exact $90$-decimal-digit rationals stored in order in \texttt{data/params.txt} of the accompanying verification repository~\cite{repo}; their leading twelve significant digits are listed in Table~\ref{tab:params}. Define the quartic Hamiltonian $H$, the quadratic divergence density $D$, and the radial perturbation factor $\Psi$ by
+\begin{align}
+  H(x,y) &= x^2 - b y^2 + u x^3 + v x^2 y + y^3
+    - \bigl((y-px)(y-kx) - d x^2\bigr)^2 - g^2 x^2 (y-px)^2, \label{eq:H}\\
+  D(x,y) &= C + L x + N y + X x^2 + Y x y + T y^2, \qquad
+  \Psi(x,y) = \sum_{j=0}^{2} \frac{D_j(x,y)}{j+2}, \label{eq:D}
+\end{align}
+where $D_j$ denotes the homogeneous component of $D$ of degree $j$, so that
+\[
+  \Psi(x,y) = \frac{C}{2} + \frac{L x + N y}{3} + \frac{X x^2 + Y x y + T y^2}{4}.
+\]
+By Euler's homogeneous function theorem, the radial vector field $\Psi(x,y)(x,y)$ satisfies
+\begin{equation}\label{eq:div-identity}
+  \operatorname{div}\bigl(\Psi(x,y)(x,y)\bigr) = \sum_{j=0}^{2} \frac{j+2}{j+2} D_j(x,y) = D(x,y).
+\end{equation}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Leading twelve significant digits of the thirteen exact rational parameters in \texttt{data/params.txt}. All verifiers read the full $90$-decimal-digit rational values.}
+  \label{tab:params}
+  \begin{tabular}{@{}lr@{\qquad}lr@{}}
+    \toprule
+    Parameter & Value (truncated) & Parameter & Value (truncated) \\
+    \midrule
+    $p$ & $0.978625783705\ldots$ & $L$ & $0.0775076456818\ldots$ \\
+    $k$ & $0.998825240138\ldots$ & $N$ & $0.00931412657634\ldots$ \\
+    $g$ & $0.364576261469\ldots$ & $X$ & $0.778601643633\ldots$ \\
+    $d$ & $0.0580407338702\ldots$ & $Y$ & $-0.564696402693\ldots$ \\
+    $u$ & $1.95367236176\ldots$ & $T$ & $-0.222471445948\ldots$ \\
+    $v$ & $-2.92991545912\ldots$ & $C$ & $3.31087416795\ldots\times 10^{-34}$ \\
+    $b$ & $0.0580150907314\ldots$ & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Consider the one-parameter planar polynomial differential system
+\begin{equation}\label{eq:field}
+  (\dot{x}, \dot{y}) = \bigl(-H_y(x,y),\, H_x(x,y)\bigr) + \varepsilon \Psi(x,y)(x,y),
+\end{equation}
+where $\varepsilon > 0$ is a real perturbation parameter. Since the first component $-H_y(x,y) + \varepsilon x \Psi(x,y)$ contains the cubic monomial $+4y^3$ from $-H_y$ and no terms of degree four or higher, system~\eqref{eq:field} is a planar polynomial vector field of exact degree three for every $\varepsilon \in \R$.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+  For every $\varepsilon \in (0, 10^{-90}]$, the planar cubic vector field~\eqref{eq:field} has at least $30$ distinct hyperbolic limit cycles, of which $15$ are attracting and $15$ are repelling. These cycles lie in five pairwise disjoint compact annuli with counts $(10, 12, 5, 2, 1)$ in the Pocket, Outer, Merged, Cap, and Far families, respectively. In particular, setting $\varepsilon = 10^{-90}$ produces an explicit rational planar cubic vector field witnessing $H(3) \ge 30$.
+\end{theorem}
+
+The proof proceeds in four modular stages. Section~\ref{sec:topology} establishes properness of $H$, enumerates all real critical points via exact projective elimination, and certifies five pairwise disjoint regular annuli together with a nonnegative-energy separating rectangle isolating the overlapping negative-energy bands. Section~\ref{sec:integrals} certifies the signs and magnitudes of the first-order return displacements $I(h_k)$ at $35$ test levels via polynomial-graph arc enclosures. Section~\ref{barriers} turns these $35$ signs into explicit transverse barriers valid throughout $0<\varepsilon\le 10^{-90}$, yielding $30$ disjoint trapping annuli and $30$ isolated limit cycles. Section~\ref{hyper} then certifies local Picard--Fuchs derivative bounds on $30$ interior energy strips and transfers them quantitatively to the logarithms of the Poincar\'e return multipliers, establishing strict hyperbolicity and the $(15,15)$ stability distribution. Section~\ref{sec:reproducibility} summarizes the triple-redundant verification pipeline and delineates the boundary between formally verified and analytic components.
+
+\section{Global Topology, Critical Points, and Annulus Separation}\label{sec:topology}
+
+We first analyze the unperturbed Hamiltonian $H$ in~\eqref{eq:H} to guarantee that the five target energy intervals lift to pairwise disjoint compact regular annuli foliated by periodic orbits.
+
+\begin{lemma}[Properness of $H$]\label{lem:proper}
+  The homogeneous quartic part $H_4(x,y) = -\bigl((y-px)(y-kx)-dx^2\bigr)^2 - g^2 x^2 (y-px)^2$ is strictly negative on $\R^2 \setminus \{(0,0)\}$. Consequently, $H(x,y) \to -\infty$ as $\|(x,y)\| \to \infty$, and every closed level set $H^{-1}(h)$ is compact.
+\end{lemma}
+
+\begin{proof}
+  From Table~\ref{tab:params} (verified over exact integers in \texttt{lean/Cubic30.lean}), we have $g > 0$ and $d > 0$. Both terms in $-H_4(x,y)$ are nonnegative squares. If $H_4(x,y)=0$, then $g x (y-px)=0$, forcing either $x=0$ or $y=px$. If $x=0$, the first square reduces to $y^4$, forcing $y=0$. If $y=px$, the first square reduces to $(-dx^2)^2 = d^2 x^4$, forcing $x=0$ and hence $y=0$. Thus $H_4 < 0$ on the unit circle, so $H(x,y) \le -c \|(x,y)\|^4 + O(\|(x,y)\|^3) \to -\infty$ for a constant $c>0$.
+\end{proof}
+
+\subsection{Exact Critical-Point Enumeration}\label{subsec:critical}
+
+\begin{proposition}[Complete Classification of Equilibria of $H$]\label{prop:critical}
+  The Hamiltonian $H$ has exactly seven real critical points: the hyperbolic saddle at the origin $(0,0)$ with $H(0,0)=0$, and six simple real nonzero critical points whose coordinates, energies, and Morse types are listed in Table~\ref{tab:critical}. In particular, the only critical point with negative energy lies strictly inside the rectangle $R = [-0.04, 0.04]\times [0, 0.12]$ and has energy in $(-1, -8\times 10^{-6})$, while all positive critical values lie in $(10^{-4}, 37.6) \cup (110, \infty)$.
+\end{proposition}
+
+\begin{proof}
+  Along the line $x=0$, direct differentiation of~\eqref{eq:H} gives $H_x(0,y) = 2(p+k)y^3$. Since $p+k>0$, the only critical point with $x=0$ is the origin $(0,0)$, where the Hessian $\operatorname{diag}(2,-2b)$ has determinant $-4b < 0$ (hyperbolic saddle).
+
+  For $x \ne 0$, set $t = y/x$ and write $H(x,tx) = \sum_{n=2}^4 x^n f_n(t)$, where
+  \[
+    f_2(t) = 1 - b t^2, \qquad
+    f_3(t) = u + v t + t^3, \qquad
+    f_4(t) = -\bigl((t-p)(t-k)-d\bigr)^2 - g^2(t-p)^2.
+  \]
+  Dividing $H_x = 0$ and $H_y = 0$ by $x$, any nonzero critical point satisfies orthogonality of $(1, x, x^2)$ to the two polynomial row vectors
+  \[
+    r_x(t) = \bigl(2 f_2 - t f_2',\; 3 f_3 - t f_3',\; 4 f_4 - t f_4'\bigr), \qquad
+    r_y(t) = \bigl(f_2',\; f_3',\; f_4'\bigr).
+  \]
+  Let $(A(t), B(t), E(t)) = r_x(t) \times r_y(t)$ be their cross product. Because $(1, x, x^2)$ lies in the kernel of both rows, every nonzero critical point obeys the univariate eliminant
+  \begin{equation}\label{eq:eliminant}
+    B(t)^2 - A(t) E(t) = 0,
+  \end{equation}
+  which also holds automatically in the rank-deficient case $r_x \times r_y = 0$. Exact rational arithmetic in both \texttt{python/critical.py} (FLINT) and \texttt{julia/sections.jl} (exact \texttt{BigInt} rationals) verifies that $\deg(B^2 - AE) = 8$ and $\gcd(B^2 - AE, A) = 1$, so $A(t) \ne 0$ at every root and $x = B(t)/A(t)$, $y = t x$ are uniquely determined.
+
+  FLINT complex root isolation (\texttt{python/critical.py}) and an independent exact rational Sturm sequence (\texttt{julia/sections.jl}) both certify that~\eqref{eq:eliminant} has two simple nonreal roots and six simple real roots. Evaluating $x$, $y$, and $H(x,y)$ in certified interval arithmetic yields the six nonzero critical points in Table~\ref{tab:critical} and verifies every stated energy and spatial exclusion inequality.
+\end{proof}
+
+\begin{table}[htbp]
+  \centering
+  \caption{All seven real critical points of the unperturbed Hamiltonian $H$, certified via exact projective elimination and interval/Sturm isolation (\texttt{python/critical.py}, \texttt{julia/sections.jl}).}
+  \label{tab:critical}
+  \begin{tabular}{@{}rrrrl@{}}
+    \toprule
+    \# & $x$ & $y$ & Energy $H(x,y)$ & Morse type \\
+    \midrule
+    1 & $0$ & $0$ & $0$ & Saddle \\
+    2 & $-1.56\times 10^{-4}$ & $4.0937\times 10^{-2}$ & $-3.14497\times 10^{-5}$ & Min.\ center (in $R$) \\
+    3 & $-6.5568\times 10^{-2}$ & $1.5937\times 10^{-1}$ & $1.78522\times 10^{-3}$ & Saddle \\
+    4 & $-9.50121$ & $-9.33260$ & $37.5812$ & Max.\ center \\
+    5 & $14.6103$ & $14.5640$ & $118.951$ & Saddle \\
+    6 & $20.5673$ & $25.8071$ & $742.183$ & Max.\ center \\
+    7 & $22.8138$ & $17.3456$ & $742.906$ & Max.\ center \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Five Regular Annuli and the Separating Rectangle}\label{subsec:annuli}
+
+Table~\ref{tab:families} specifies five vertical transverse sections that select the five families of periodic orbits---named \emph{Pocket}, \emph{Outer}, \emph{Merged}, \emph{Cap}, and \emph{Far}---whose global phase geometry is shown in Figure~\ref{fig:portrait}. For the Far family only, we rescale spatial coordinates by $w = 10^{-18}$ (i.e., replacing $(x,y)$ by $(x/w, y/w)$ in the section coordinate listing while keeping energy intervals in original units).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \caption{Specification of the five transverse sections, energy bands (in original units), monotonicity signs of $H_y$, and certified cycle counts. For Far, the section interval is given in scaled coordinates $w = 10^{-18}$.}
+  \label{tab:families}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    Family & Height interval & $x$ & $y$ interval & $\operatorname{sgn}(H_y)$ & Levels & Cycles & (Att., Rep.) \\
+    \midrule
+    Pocket & $[-8\times 10^{-6},\, -7.8125\times 10^{-9}]$ & $0$ & $(0.05,\, 0.07)$ & $+1$ & 11 & 10 & $(5,5)$ \\
+    Outer  & $[-1,\, -7.8125\times 10^{-9}]$ & $0$ & $(0.85,\, 1.5)$ & $-1$ & 13 & 12 & $(6,6)$ \\
+    Merged & $[2\times 10^{-9},\, 10^{-4}]$ & $0$ & $(0.85,\, 1.5)$ & $-1$ & 6 & 5 & $(3,2)$ \\
+    Cap    & $[37.6,\, 110]$ & $10$ & $(15,\, 16)$ & $-1$ & 3 & 2 & $(1,1)$ \\
+    Far    & $[-10^{73},\, -10^{71}]$ & $0$ & $(0.5,\, 4)$ & $-1$ & 2 & 1 & $(0,1)$ \\
+    \midrule
+    \textbf{Total} & & & & & \textbf{35} & \textbf{30} & \textbf{(15, 15)} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig1_cubic30_phase_portrait.pdf}
+  \caption{Certified reference ovals of the $30$ hyperbolic limit cycles plotted directly from \texttt{data/centers.txt.gz}, colored by certified stability (teal: $15$ attracting; crimson: $15$ repelling). (a)~Macroscopic portrait of Cycles~$1$--$29$ with Hamiltonian centers (circles), saddles (diamonds), and the Cap section. (b)~The separating rectangle $R = [-0.04, 0.04]\times [0, 0.12]$ (dashed) on whose boundary $H\ge 0$, completely enclosing the Pocket nest (Cycles~$1$--$10$) and its minimum center while excluding Outer and Merged. (c)~Zoom of the hyperbolic saddle at $(0,0)$, illustrating the alternating Pocket, Outer, and Merged branches. (d)~The Far annulus (Cycle~$30$) at scale $10^{18}$ bounded by its two certified barrier ovals ($h = -10^{73}$ and $h = -10^{71}$) and crossed by the Far section.}
+  \label{fig:portrait}
+\end{figure}
+
+Both \texttt{python/sections.py} (using \texttt{mpmath.iv} subdivision into $512$ subintervals) and the exact univariate rational Bernstein verifier \texttt{julia/sections.jl} confirm that on each of the five sections the endpoint energies strictly enclose the target height interval and $H_y$ maintains the strict sign recorded in Table~\ref{tab:families}.
+
+Because the Pocket and Outer bands overlap in negative energy, we separate them spatially using the closed rectangle
+\[
+  R = [-0.04,\, 0.04] \times [0,\, 0.12].
+\]
+Note that the Pocket section $\{0\}\times (0.05, 0.07)$ lies strictly inside $R$, whereas the Outer section $\{0\}\times (0.85, 1.5)$ lies strictly outside $R$.
+
+\begin{proposition}[Rectangle Separation]\label{prop:rect}
+  On the entire boundary $\partial R$, the Hamiltonian satisfies $H(x,y) \ge 0$, with equality only at the origin $(0,0)$. In particular, no connected component of $H^{-1}(h)$ with $h < 0$ can cross $\partial R$.
+\end{proposition}
+
+\begin{proof}
+  On the base $y=0$, formula~\eqref{eq:H} simplifies to
+  \[
+    H(x,0) = x^2\Bigl(1 + u x - \bigl((pk-d)^2 + g^2 p^2\bigr) x^2\Bigr).
+  \]
+  For $|x|\le 0.04$, the inequality $|u|\cdot 0.04 + ((pk-d)^2 + g^2 p^2)\cdot 0.04^2 < 1$ holds (checked in \texttt{python/sections.py}), giving $H(x,0)\ge 0$ with equality only at $x=0$. On the vertical walls $x = \pm 0.04$, $y \in [0, 0.12]$ and the roof $y=0.12$, $x \in [-0.04, 0.04]$, the same script certifies $H > 0$ by interval subdivision.
+
+  As an independent exact algebraic check, split the base at the origin into $[-0.04,0]$ and $[0,0.04]$. On each of the five resulting affine segments parameterized by $t \in [0,1]$, the restriction of $H$ is a quartic polynomial written uniquely in the Bernstein basis as $\sum_{j=0}^{4} c_j \binom{4}{j} t^j (1-t)^{4-j}$. Evaluation at the five nodes $t = i/4$ ($0 \le i \le 4$) determines $(c_0,\dots,c_4)$ via a fixed rational Vandermonde inverse scaled by $36$. Both \texttt{julia/sections.jl} and \texttt{lean/Pairs.lean} verify over exact integers that every Bernstein coefficient satisfies $c_j \ge 0$, proving $H \ge 0$ everywhere on $\partial R$.
+\end{proof}
+
+Combining Lemma~\ref{lem:proper}, Proposition~\ref{prop:critical}, and Proposition~\ref{prop:rect}, each of the five bands---restricted to the interior of $R$ for Pocket and to the exterior of $R$ for Outer---is compact and free of critical points. Flowing along the normalized gradient vector field $\nabla H / |\nabla H|^2$ provides a smooth trivialization of each band as a compact annulus $S^1 \times [h_{\min}, h_{\max}]$ selected uniquely by transversality along its section, extendible slightly past both endpoints (quantified in Section~\ref{barriers}).
+
+\paragraph{Pairwise disjointness of the $30$ brackets.}
+Enumerating all $\binom{30}{2} = 435$ unordered pairs of open energy brackets across the five families yields a complete partition verified identically by Python (\texttt{python/pairs.py}), Julia (\texttt{julia/pairs.jl}), and Lean~4 (\texttt{lean/Pairs.lean}), and compared byte-for-byte against \texttt{data/pairs.csv}:
+\begin{itemize}
+  \item $381$ pairs have a strict energy gap separating their intervals;
+  \item $44$ pairs share only an excluded endpoint (adjacent brackets within a family share a single transverse barrier curve, while distinct families lie in disjoint enlarged annuli);
+  \item $10$ pairs overlap in negative energy, each pairing a Pocket bracket inside $R$ with an Outer bracket outside $R$, separated globally by Proposition~\ref{prop:rect}.
+\end{itemize}
+
+\section{Oriented Abelian Integrals and Certified Polynomial Graphs}\label{sec:integrals}
+
+Along an unperturbed periodic orbit $\gamma_h \subset H^{-1}(h)$ oriented by the Hamiltonian flow $(-H_y, H_x)$, the first-order variation of the Hamiltonian per turn under~\eqref{eq:field} is the Abelian integral
+\begin{equation}\label{eq:I-def}
+  I(h) = \oint_{\gamma_h} \alpha = \oint_{\gamma_h} \Psi(x,y)(x\dd y - y\dd x)
+       = \oint_{\gamma_h} V_y(x,y)\dd y,
+\end{equation}
+where $\alpha = \Psi(x\dd y - y\dd x)$ and the polynomial potential $V$ is defined from the monomial expansion $D(x,y) = \sum_{i,j} D_{ij} x^i y^j$ by
+\[
+  V(x,y) = \sum_{i,j} \frac{D_{ij}\, x^{i+1} y^{j+1}}{(i+1)(j+1)}.
+\]
+Indeed, along a Hamiltonian trajectory $(\dot{x},\dot{y}) = (-H_y, H_x)$, one has $\dd H(\Psi(x,y)(x,y)) = \Psi(x H_x + y H_y) = \Psi(x\dot{y} - y\dot{x})$, while by~\eqref{eq:div-identity} both $1$-forms $\alpha$ and $V_y\dd y$ obey
+\[
+  \dd\alpha = \dd(V_y\dd y) = D(x,y)\dd x \wedge \dd y.
+\]
+Hence their integrals coincide on every closed oriented cycle $\gamma_h$ (and on any positive integer multiple of $\gamma_h$).
+
+\subsection{Coordinate Scaling and Uniform Derivative Bounds}\label{subsec:scaling}
+
+Set $w = 10^{-18}$ on the Far family and $w = 1$ on the four bounded families. Passing to scaled coordinates $(x,y) \mapsto (wx, wy)$ replaces the energy, density, and level by
+\[
+  \widetilde{H}(x,y) = w^4 H(x/w, y/w), \qquad
+  \widetilde{D}(x,y) = w^2 D(x/w, y/w), \qquad
+  \widetilde{h} = w^4 h.
+\]
+This rescaling preserves orientation, restores the exact form~\eqref{eq:field} after multiplying the vector field by $w^2 > 0$ (leaving $\varepsilon$ unchanged), and multiplies $I(h)$ by $w^4 > 0$. Throughout the remainder of the paper, all symbols refer to these scaled quantities unless explicitly stated otherwise.
+
+Using the Lean-verified coefficient bounds $|u| < 2$, $|v| < 3$, and modulus below $1$ for all other parameters in Table~\ref{tab:params}, direct expansion on the closed box $[-101, 101]^2$ yields the uniform componentwise bounds
+\begin{equation}\label{eq:box-bounds}
+  \|\nabla H\|_\infty,\ \max_{i,j} |H''_{ij}| < 10^9, \qquad
+  |D| < 10^6, \qquad
+  \|\nabla V\|_\infty,\ \max_{i,j} |V''_{ij}| < 10^8.
+\end{equation}
+For instance, the sum of absolute values of the quartic coefficients of $H$ is bounded by $5^2 + 2^2 = 29$, and each of the six monomial terms of $D$ has coefficient modulus strictly below $1$.
+
+\subsection{Arc-by-Arc Polynomial-Graph Verification}\label{subsec:arcs}
+
+The certificate \texttt{data/arcs.txt.gz} encodes each of the $35$ test levels in \texttt{data/levels.tsv} as a cyclic list of at most $500$ polynomial arcs ($7{,}818$ arcs in total), where each arc designates an independent coordinate ($x$ or $y$), a nominal starting vertex $(x_0, y_0)$, and a polynomial $P(s) = \sum_{j=0}^{d} c_j s^j$ on $s \in [-1,1]$ approximating the dependent coordinate (all scaled by $10^{-115}$ from exact integers). Set
+\[
+  \delta = 10^{-95}, \qquad \rho = 10^{-68}.
+\]
+
+\begin{proposition}[Certified Contour Enclosures and Integral Signs]\label{prop:arcs}
+  For each of the $35$ test levels $(h_k, s_k)$ in \texttt{data/levels.tsv}, the cyclic arc list in \texttt{data/arcs.txt.gz} encloses an exact piecewise-smooth closed curve lying on the selected regular oval $\gamma_{h_k}$, oriented positively along the Hamiltonian flow (traversing $\gamma_{h_k}$ a positive integer number of times), and satisfies
+  \[
+    s_k I(h_k) > 10^{-45} \qquad (k = 0, 1, \dots, 34).
+  \]
+\end{proposition}
+
+\begin{proof}
+  At each nominal vertex $(x_0, y_0)$, hold fixed the independent coordinate of the preceding arc (always $x$ at the first vertex, which lies on the prescribed transverse section from Table~\ref{tab:families} with margin $>\delta$ from both section endpoints). Both verifiers (\texttt{python/verify.py} using Arb balls and \texttt{julia/verify.jl} using exact \texttt{BigInt} arithmetic) certify strictly opposite signs of $H - h_k$ at offsets $\pm\delta$ in the complementary coordinate, yielding a unique exact vertex within $\delta$ of $(x_0, y_0)$; we select this exact vertex once for both incident arcs.
+
+  On a given arc, let $t(s)$ be the affine interpolation on $[-1,1]$ of the nominal independent coordinates of its two endpoints, and let $z(s) = P(s)$ be its nominal polynomial graph. Writing $\|f\|_1 = \sum_j |f_j|$ for the coefficient $\ell^1$-norm, the verifiers check:
+  \begin{enumerate}
+    \item $\|t\|_1 < 100$ and $\|P\|_1 < 100$ (so the graph lies inside $[-100,100]^2$), and $|t'| > \delta$;
+    \item nominal endpoint discrepancies $|P(\pm 1) - z_{\text{nom}}(\pm 1)| < \rho/2$;
+    \item with $q(s) = H_z(t(s), P(s))$, the transverse derivative margin and residual satisfy
+    \begin{equation}\label{eq:tube}
+      m_{\mathrm{arc}} := |q_0| - \sum_{j>0} |q_j| > 10^{-10}, \qquad
+      \|H(t, P) - h_k\|_1 < \frac{m_{\mathrm{arc}}\,\rho}{4};
+    \end{equation}
+    \item orientation compatibility: $t' q_0 < 0$ when $x$ is independent, and $t' q_0 > 0$ when $y$ is independent.
+  \end{enumerate}
+
+  Replacing $t$ by the affine interpolation $\tilde{t}$ of the exact vertices perturbs both $t$ and $t'$ by at most $\delta$. By~\eqref{eq:box-bounds}, the residual of $H(\tilde{t}, P) - h_k$ increases by at most $10^9 \delta < m_{\mathrm{arc}}\rho/4$ (checked in \texttt{lean/Cubic30.lean}), so $|H(\tilde{t}(s), P(s)) - h_k| < m_{\mathrm{arc}}\rho/2$ throughout $[-1,1]$. Across the tube $|z - P(s)| \le \rho$, the transverse derivative $H_z(\tilde{t}(s), z)$ differs from $q(s)$ by at most $10^9(\delta + \rho) < m_{\mathrm{arc}}/2$, hence retains the constant sign of $q_0$ with $|H_z| > m_{\mathrm{arc}}/2$. Consequently, the upper and lower faces $P(s) \pm \rho$ strictly bracket a unique smooth solution graph $z_*(s)$ of $H(\tilde{t}(s), z_*(s)) = h_k$ passing through the exact vertices. Since the Hamiltonian vector field is $(-H_y, H_x)$, the checked sign condition on $t' q_0$ ensures that every arc advances positively with the flow. Gluing the cyclic chain produces a closed curve on the selected connected component $\gamma_{h_k}$ executing a positive integer number of forward turns, which preserves the sign of $I(h_k)$ and can only increase $|I(h_k)|$ if multiplicity exceeds $1$.
+
+  To evaluate $\oint V_y\dd y$, the verifiers integrate $V_y(P(s), t(s))\, t'(s)\dd s$ directly when $y$ is independent, and use integration by parts $\Delta V - \int V_x(t(s), P(s))\, t'(s)\dd s$ when $x$ is independent, using exact monomial moments $\int_{-1}^{1} s^j \dd s = 2/(j+1)$ for even $j$ and $0$ for odd $j$. Because the partial derivative of either integrand coefficient with respect to the dependent coordinate equals $\pm D$, the uniform bounds~\eqref{eq:box-bounds} bound the discrepancy between the nominal polynomial integral and the exact integral along $z_*$ by
+  \[
+    200\bigl(10^6 \rho + 10^8 \delta\bigr) + 2\cdot 10^8 \delta + 4\cdot 10^8 \delta < 10^{-57}
+  \]
+  per arc, accounting for total nominal variation at most $200$, slope perturbation $\delta$, and endpoint shifts $\delta$ (verified in \texttt{lean/Cubic30.lean}). Summing the certified per-arc values and subtracting the accumulated error budget establishes $s_k I(h_k) > 10^{-45}$ for all $35$ levels.
+\end{proof}
+
+Across the $35$ certified levels, the smallest observed displacement magnitude is $|I(h_{21})| \approx 1.53 \times 10^{-44}$ (Outer family, $h = -3.125\times 10^{-8}$), safely exceeding the $10^{-45}$ threshold; the complete profile of $\log_{10}|I(h_k)|$ is displayed in Figure~\ref{fig:barriers}(a). The strict sign alternations in \texttt{data/levels.tsv} yield $10 + 12 + 5 + 2 + 1 = 30$ energy brackets.
+
+\input{barriers}
+\input{hyperbolicity}
+
+\section{Reproducible Independent Verification and Scope}\label{sec:reproducibility}
+
+All data files, verification scripts, Lean~4 proofs, and cryptographic checksums are publicly archived in~\cite{repo}. Every numerical input is pinned by SHA-256 hashes in \texttt{data/SHA256SUMS} and verified automatically in continuous integration before any script executes. Table~\ref{tab:verification} summarizes the triple-redundant verification architecture.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Summary of the three independent verification backends in~\cite{repo} and the mathematical assertions certified by each.}
+  \label{tab:verification}
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{9.2cm}@{}}
+    \toprule
+    Backend & Software / arithmetic & Certified assertions \\
+    \midrule
+    Python & \texttt{flint} (Arb balls), \texttt{mpmath.iv}, exact \texttt{Fraction} &
+      Sections and rectangle (\texttt{sections.py}); degree-$8$ critical-point elimination (\texttt{critical.py}); $7{,}818$ barrier arcs (\texttt{verify.py}); tilted-box gradient cover and crossing budgets (\texttt{epsilon.py}); $45\times 45$ division Picard--Fuchs slopes on $6{,}767$ center arcs (\texttt{hyperbolic.py}); $435$ pairs (\texttt{pairs.py}); transfer budgets (\texttt{transfer.py}); mutation tests (\texttt{tests/test\_verify.py}). \\[0.45em]
+    Julia & Standard library only: exact \texttt{BigInt} rationals and integers &
+      Exact Bernstein sections and rational Sturm critical-point proof (\texttt{sections.jl}); exact \texttt{BigInt} replay of $7{,}818$ barrier arcs (\texttt{verify.jl}); tensor bidegree-$(4,4)$ Bernstein gradient cover (\texttt{epsilon.jl}); independent $45\times 45$ direct Picard--Fuchs system with integer residual $\|YE-\Id\|<10^{-120}$ (\texttt{hyperbolic.jl}); $435$ pairs (\texttt{pairs.jl}). \\[0.45em]
+    Lean~4 & Pure kernel (\texttt{decide}, \texttt{omega}; audited axioms) &
+      Data binding (\texttt{bind.py}, \texttt{Input.lean}); ordered sign alternation, $(10,12,5,2,1)$ and $(15,15)$ counts, parameter bounds, radial weight identity, all arc, barrier, collar, and hyperbolicity numerical inequalities (\texttt{Cubic30.lean}); exact quartic Bernstein rectangle certificate and all $435$ pair classifications (\texttt{Pairs.lean}, \texttt{Audit.lean}). \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+To ensure transparency regarding the trust boundary of the proof, we note explicitly what is and is not mechanized in Lean~4:
+\begin{itemize}
+  \item \emph{Kernel-checked in Lean~4:} the exact parameter bounds, monomial radial divergence identity, strict ordering and alternation of the $35$ test levels, the $(10,12,5,2,1)$ and $(15,15)$ cycle counts, the exact quartic Bernstein certificate on $\partial R$, the complete classification of all $435$ bracket pairs, collar energy spacing, strip containment $|h - h_*|\le 2r$, and every rational arithmetic inequality linking the local error budgets to $\varepsilon \le 10^{-90}$. The axiom audit (\texttt{lean/Audit.lean}) confirms that no \texttt{sorry}, \texttt{axiom}, or \texttt{native\_decide} is used.
+  \item \emph{Dual-verified in Python and Julia:} critical-point elimination, section monotonicity, gradient covers on $[-1024,1024]^2$, all $7{,}818$ barrier arc integrals, and all $6{,}767$ center arc moment and Picard--Fuchs derivative bounds, supplemented by mutation tests (\texttt{test\_verify.py} under \texttt{tests/}) confirming that tampered vertices, polynomial coefficients, or signs are rejected.
+  \item \emph{Analytic arguments in this manuscript:} the differential-geometric collar constructions (Proposition~\ref{prop:crossing} and Theorem~\ref{thm:hyper}), application of the planar Poincar\'e--Bendixson theorem and analyticity of the return map (Corollary~\ref{cor:trapping}), and the scalar variational multiplier formula~\eqref{eq:logM-formula}. These classical ODE steps are presented in full self-contained detail in Sections~\ref{sec:topology}--\ref{hyper} for direct human refereeing.
+\end{itemize}
+
+\section*{Acknowledgements}
+
+This construction adapts the quartic-Hamiltonian framework of Alex Gerko~\cite{gerko} by modifying the Hamiltonian parameters via continuation and adjusting the dissipative perturbation; all certificates, barrier arguments, and hyperbolicity proofs were computed and verified independently. ChatGPT (OpenAI) assisted with numerical exploration, verification software, and early exposition, and Google Gemini assisted with manuscript editing and figure preparation. The author remains solely responsible for all mathematical statements and proofs.
+
+\begin{thebibliography}{9}
+
+\bibitem{gerko}
+A.~Gerko,
+\emph{A rational planar cubic vector field with exactly 30 limit cycles},
+HexagonMath preprint \href{https://hexagonmath.org/2612.01066v1}{2612.01066v1},
+10 December 2026, CC BY 4.0.
+
+\bibitem{hilbert1900}
+D.~Hilbert,
+\emph{Mathematische Probleme},
+Nachr.\ K\"onigl.\ Ges.\ Wiss.\ G\"ottingen Math.-Phys.\ Kl.\ (1900), 253--297;
+English transl.\ in Bull.\ Amer.\ Math.\ Soc.\ \textbf{8} (1902), 437--479.
+
+\bibitem{ilyashenko2002}
+Yu.~Ilyashenko,
+\emph{Centennial history of Hilbert's 16th problem},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{39} (2002), no.~3, 301--354.
+
+\bibitem{lihuang1987}
+J.~Li and Q.~Huang,
+\emph{Bifurcations of limit cycles forming compound eyes in the cubic system},
+Chinese Ann.\ Math.\ Ser.\ B \textbf{8} (1987), no.~3, 391--403.
+
+\bibitem{liliuyang2009}
+C.~Li, C.~Liu, and J.~Yang,
+\emph{A cubic system with thirteen limit cycles},
+J.\ Differential Equations \textbf{246} (2009), no.~9, 3609--3619.
+
+\bibitem{pb}
+L.~Perko,
+\emph{Differential Equations and Dynamical Systems},
+3rd ed., Texts in Applied Mathematics, vol.~7, Springer, New York, 2001,
+Section~3.7 (Poincar\'e--Bendixson Theorem).
+
+\bibitem{repo}
+I.~Be\v{s}evi\'{c},
+\emph{hilbert16-cubic-30: Certified verification archive for thirty hyperbolic limit cycles in a planar cubic family},
+GitHub repository, \url{https://github.com/ivan-fr/hilbert16-cubic-30}, 2026.
+
+\bibitem{sibirskii1965}
+K.~S.~Sibirski\u{\i},
+\emph{On the number of limit cycles in the neighborhood of a singular point},
+Differentsial'nye Uravneniya \textbf{1} (1965), no.~1, 53--66;
+English transl.\ in Differential Equations \textbf{1} (1965), 36--47.
+
+\bibitem{yuhan2005}
+P.~Yu and M.~Han,
+\emph{Twelve limit cycles in a cubic case of the 16th Hilbert problem},
+Commun.\ Pure Appl.\ Anal.\ \textbf{3} (2004), no.~3, 515--525;
+see also Internat.\ J.\ Bifur.\ Chaos Appl.\ Sci.\ Engrg.\ \textbf{15} (2005), no.~7, 2191--2205.
+
+\end{thebibliography}
+
+\end{document}

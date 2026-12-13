@@ -1,0 +1,163 @@
+\section{Local Picard--Fuchs Bounds and Strict Hyperbolicity}\label{hyper}
+
+Corollary~\ref{cor:trapping} guarantees at least one isolated limit cycle in each of the $30$ trapping annuli $\mathcal{A}_k$. We now prove that each bracket contains a strictly hyperbolic limit cycle whose stability matches the upper endpoint sign, without assuming uniqueness throughout the entire bracket.
+
+\subsection{Localized Energy Strips and Center Moment Contours}\label{subsec:strips}
+
+Each of the $30$ rows of \texttt{data/centers.tsv} specifies a family, a scaled center energy $h_*$, and a scaled strip half-width $r$ satisfying
+\[
+  10^{-24} < r < 1.1\times 10^{-19},
+\]
+with $r = 10^{-19}$ for $29$ cycles and $r = 10^{-23}$ for the second Outer bracket (Cycle~$12$). As verified in \texttt{lean/Cubic30.lean} (\texttt{localStrips}), every doubled closed strip $[h_* - 2r, h_* + 2r]$ lies strictly inside its original bracket $(h_k, h_{k+1})$. The compressed archive \texttt{data/centers.txt.gz} encodes $30$ oriented reference contours at the center energies $h_*$ using $6{,}767$ polynomial arcs in the same format as Section~\ref{subsec:arcs}, now certified at the tighter tolerances
+\[
+  \delta_{\mathrm{c}} = 10^{-102}, \qquad \rho_{\mathrm{c}} = 10^{-79}.
+\]
+If a certified center contour executes $m_0 \ge 1$ primitive turns around its oval, we retain that multiplicity consistently in all moments, integrals, and lengths below.
+
+For each monomial $x^i y^j$ with $i+j \le 4$, let $A_{ij}(h)$ denote its signed area moment continued analytically along the selected oval family (with multiplicity $m_0$), and write $A(h) \in \R^{15}$ for the column vector of these $15$ moments. Letting $\ell \in \R^{1\times 15}$ be the row of scaled coefficients of $D(x,y)$ in~\eqref{eq:D}, Green's theorem yields $I(h) = \ell A(h)$. For each monomial $x^i y^j$ of degree at most $4$, using the potential $V_{ij} = x^{i+1} y^{j+1}/((i+1)(j+1))$ on $[-101, 101]^2$, the dependent derivative of the integrand is bounded by $101^4$ and all first and second derivatives of $V_{ij}$ are bounded by $10^{13}$. Consequently, the per-arc moment evaluation error is bounded by
+\[
+  200 \cdot 101^4 \rho_{\mathrm{c}} + 1000 \cdot 10^{13} \delta_{\mathrm{c}} < 10^{-68}
+\]
+(verified in \texttt{python/transfer.py}).
+
+\subsection{Two Independent Picard--Fuchs Formulations}\label{subsec:pf}
+
+Write $A_f(h)$ for the signed area moment of a polynomial $f(x,y)$ along the selected oval at energy $h$. Advancing the oval normally with velocity $N = \nabla H / |\nabla H|^2$ (so $\dd H(N) = 1$) and applying the divergence theorem yields the standard Picard--Fuchs identities
+\begin{equation}\label{eq:pf-identities}
+  A'_f = \oint f\,\frac{\dd s}{|\nabla H|}, \qquad
+  A'_{U H_x + V H_y} = A_{U_x + V_y}, \qquad
+  A'_{H f} = h A'_f,
+\end{equation}
+where primes denote differentiation with respect to $h$ and $\dd s$ is unsigned arc length (the orientation sign of the area and the outward normal velocity sign cancel). Equivalently, the second identity follows by integrating the closed-curve differential of $U\dd y - V\dd x$ along the Hamiltonian flow.
+
+We certify the derivative $I'(h)$ on $[h_* - r, h_* + r]$ via two independent algebraic reductions of~\eqref{eq:pf-identities}:
+\begin{enumerate}
+  \item \emph{Division reduction (\texttt{python/hyperbolic.py}, Arb balls).} For each of the $15$ monomials $m$ of degree at most $4$, write $H m$ as a linear combination of the $9$ remainder monomials $x^i y^j$ with $\max(i,j) \le 2$ together with $U H_x + V H_y$, where $U$ spans all $21$ monomials of degree at most $5$ and $V$ spans the $15$ monomials of degree at most $5$ with $x$-exponent below $3$. Matching coefficients up to degree $8$ produces a $45 \times 45$ linear system solved with certified Arb balls. Collecting the remainder rows into a $15 \times 15$ matrix $B$ and the divergence rows into a $15 \times 15$ matrix $C$ yields
+  \[
+    (h\,\Id - B) A'(h) = C A(h).
+  \]
+  \item \emph{Direct moment-derivative system (\texttt{julia/hyperbolic.jl}, exact integer verification).} Denote by $Z(h) \in \R^{45}$ the vector of all $45$ monomial moment derivatives through degree $8$, ordered so that its first $15$ entries are $A'(h)$. Combining the $9$ identities $A'_{H m} - h A'_m = 0$ on the remainder monomials with the $36$ divergence identities $A'_{U H_x + V H_y} = A_{U_x + V_y}$ yields, in the centered coordinate $z = (h - h_*)/r \in [-1, 1]$,
+  \[
+    E Z + r z P A' = G A,
+  \]
+  where $E$ is the $45\times 45$ matrix evaluated at $h_*$, $P$ selects the $9$ remainder derivatives with a minus sign, and $G$ records the divergence coefficients.
+\end{enumerate}
+
+\begin{proposition}[Certified Local Derivative and Endpoint Bounds]\label{prop:pf}
+  Let $\sigma \in \{-1, +1\}$ denote the certified integral sign $s_{k+1}$ at the upper endpoint of the original bracket containing $h_*$. Across all $30$ strips in \texttt{data/centers.tsv}, both \texttt{python/hyperbolic.py} and \texttt{julia/hyperbolic.jl} certify
+  \begin{equation}\label{localbounds}
+    \sigma I'(h) > 10^{-39} \quad (|h - h_*| \le r), \qquad
+    \pm \sigma I(h_* \pm r) > 10^{-58}.
+  \end{equation}
+\end{proposition}
+
+\begin{proof}
+  In the dimensionless variable $z = (h - h_*)/r \in [-1, 1]$, both reductions take the identical nonsingular linear differential form
+  \begin{equation}\label{eq:pf-recurrence}
+    (\Id + z Q)\frac{\dd A}{\dd z} = V_0 A, \qquad
+    A(h_* + r z) = \sum_{n=0}^{\infty} a_n z^n, \qquad
+    a_n = \frac{V_0 - (n-1) Q}{n}\, a_{n-1} \quad (n \ge 1).
+  \end{equation}
+  In Python, $Q = r(h_*\Id - B)^{-1}$ and $V_0 = Q C$; in Julia, $Q$ and $V_0$ are the first $15$ rows of $r E^{-1} P$ and $r E^{-1} G$, respectively. Both implementations verify $\|Q\| + \|V_0\| < 1/20$ in their respective submultiplicative norms, ensuring that the power series~\eqref{eq:pf-recurrence} converges geometrically on $|z| \le 1$ and solves the nonsingular initial-value problem with initial vector $a_0 = A(h_*)$; uniqueness of analytic solutions identifies the sum with $A(h_* + r z)$.
+
+  For every $z \in [-1, 1]$, the derivative satisfies $\sigma\,\dd I/\dd z \ge b_*$, where
+  \[
+    b_* := \sigma \ell a_1 - \sum_{n=2}^{\infty} n |\ell a_n|.
+  \]
+  Hence certifying $b_* > r \cdot 10^{-39}$ and $b_* - |\ell a_0| > 10^{-58}$ immediately implies~\eqref{localbounds} by integrating $\sigma\,\dd I/\dd z$ from $0$ to $\pm 1$.
+  \begin{itemize}
+    \item \emph{Python/Arb:} uses the entrywise $\ell^1$-norm, sums $50$ series terms in $560$-bit Arb arithmetic, and bounds the remaining tail explicitly by $\|\ell\|_1 \|a_{50}\|_1 \sum_{j \ge 1} (50 + j) q^j$ with $q = \|Q\|_1 + \|V_0\|_1 < 1/20$.
+    \item \emph{Julia exact integers:} uses the vector $\ell^\infty$-norm and induced row-sum matrix norm. A floating-point inverse provides only an unverified approximate inverse $Y$ rounded to the $10^{-150}$ grid; exact \texttt{BigInt} arithmetic then certifies $\|Y E - \Id\|_\infty < 10^{-120}$ and $\|Y\|_\infty < 10^{45}$. It follows that $E$ is invertible with $\|E^{-1}\|_\infty < 2\cdot 10^{45}$ and replacing $E^{-1}$ by $Y$ perturbs $Q$ and $V_0$ by less than $10^{-90}$ each (including rounding), since $\|G\|_\infty \le 5$ and $\|P\|_\infty = 1$. The computed matrices satisfy $\|Q\|_\infty + \|V_0\|_\infty < 1/25$, the initial vector error is at most $500 \cdot 10^{-68} + 10^{-150} < 10^{-64}$, and every computed vector satisfies $\|a_n\|_\infty < 10^{19}$. By induction on $n$, the error in $a_n$ remains strictly below $10^{-64}$ since each recurrence step adds at most
+    \[
+      \frac{10^{-64}}{20} + 2\cdot 10^{-90}\cdot 10^{19} + 10^{-150} < 10^{-64}.
+    \]
+    With $\|\ell\|_1 < 6$, summing $80$ terms and bounding the remaining derivative tail gives a total allowance strictly below $10^{-59}$:
+    \[
+      6\Bigl(1 + \sum_{n=1}^{80} n\Bigr) 10^{-64} + 6\cdot 10^{20}\cdot 100\cdot 20^{-81} < 10^{-59}
+    \]
+    (verified in \texttt{python/transfer.py}). Julia subtracts $10^{-59}$ before verifying both inequalities $b_* > r\cdot 10^{-39}$ and $b_* - |\ell a_0| > 10^{-58}$.
+  \end{itemize}
+\end{proof}
+
+The certified lower bounds $b_*/r$ across all $30$ strips are displayed in Figure~\ref{fig:barriers}(b); the minimum observed value is $b_*/r \approx 7.42\times 10^{-39}$ on Cycle~$30$ (Far), well above the $10^{-39}$ threshold.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig2_barriers_poincare.pdf}
+  \caption{(a)~Certified magnitudes $\log_{10}|I(h_k)|$ and strictly alternating signs (crimson upward triangles: $I>0$; teal downward triangles: $I<0$) across all $35$ barrier contours in \texttt{data/arcs.txt.gz}, plotted against the $10^{-45}$ certification threshold and the barrier crossing error floor $\le 8\times 10^{-59} L < 8\times 10^{-53}$. (b)~Certified Picard--Fuchs derivative lower bounds $\log_{10}(b_*/r)$ across all $30$ localized energy strips in \texttt{data/centers.txt.gz}, separated from the analytic log-multiplier transfer error $10^{-41}$ by the highlighted two-order-of-magnitude safety band.}
+  \label{fig:barriers}
+\end{figure}
+
+\subsection{Quantitative Transfer to the Poincar\'e Return Multiplier}\label{subsec:transfer}
+
+Both gradient covers of Section~\ref{subsec:equilibria} enforce the sharpened bounds $|\nabla H| > 10^{-6}$ throughout the five enlarged bands and $|\nabla H| > 10^{-4}$ outside the open box $(-10, 10)^2$. Evaluating the Hessian bound $\|\mathrm{D}^2 H\| \le 2(12\cdot 29 a^2 + 6\cdot 6 a + 4)$ at $a = 10$ inside $(-10, 10)^2$ and at $a = 101$ outside $(-10,10)^2$ yields uniformly across all five enlarged bands inside $[-101, 101]^2$ (verified in \texttt{lean/Cubic30.lean}, \texttt{normalBounds}):
+\begin{equation}\label{eq:sharp-bounds}
+  |N| < 10^6, \quad
+  \|\mathrm{D}N\| < 10^{17}, \quad
+  |\alpha| < 10^7, \quad
+  |D| < 10^5, \quad
+  |\nabla D| < 10^4,
+\end{equation}
+using also that every coefficient of $\Psi$ has modulus strictly below $1/2$.
+
+\begin{theorem}[Hyperbolicity and Stability Classification]\label{thm:hyper}
+  For every $0 < \varepsilon \le 10^{-90}$, each of the $30$ localized strips $[h_* - r, h_* + r]$ contains a hyperbolic limit cycle of~\eqref{eq:field} whose primitive Poincar\'e return multiplier $M_{\mathrm{prim}} > 0$ satisfies $\sigma \log M_{\mathrm{prim}} > 0$. Consequently, the system possesses at least $15$ attracting ($\sigma = -1$) and $15$ repelling ($\sigma = +1$) distinct hyperbolic limit cycles.
+\end{theorem}
+
+\begin{proof}
+  Let $C(s)$ ($s \in [0, L]$) be the unit-speed parametrization of the certified center contour at $h_*$ (retaining its traversal multiplicity $m_0 \ge 1$, with $L < 10^6$). Define normal flow-box coordinates by
+  \[
+    F(s, t) = \Phi_N^t\bigl(C(s)\bigr), \qquad |t| \le 2r.
+  \]
+  Because $\dd H(N) = 1$, we have $H(F(s,t)) = h_* + t$ identically. By~\eqref{eq:sharp-bounds} and $r < 1.1\times 10^{-19}$, the spatial displacement is at most $2r \cdot 10^6 < 1/2$, so the collar stays inside $[-101, 101]^2$ and inside the enlarged regular band, while Gr\"onwall's inequality gives $|F_s(s,t)| \le \exp(2r \cdot 10^{17}) < 2$.
+
+  Write $F^*\alpha = a(s,t)\dd s + b(s,t)\dd t$. Taking exterior derivatives of $F^*\alpha$ and noting $\dd\alpha = D\dd x\wedge \dd y$ gives
+  \[
+    K(s,t) := \partial_t a(s,t) - \partial_s b(s,t) = D\bigl(F(s,t)\bigr)\det\bigl(N(F(s,t)),\, F_s(s,t)\bigr),
+  \]
+  and integrating along $s \in [0,L]$ yields $I'(h_* + t) = \int_0^L K(s,t)\dd s$ since $b(L,t) = b(0,t)$. Along the normal flow $\Phi_N^t$, the Jacobian determinant $\det(N, F_s)$ evolves with logarithmic derivative $\operatorname{div} N$ (bounded by $2\|\mathrm{D}N\| < 2\cdot 10^{17}$). Combining with~\eqref{eq:sharp-bounds} yields $|K| \le 10^5 \cdot 10^6 \cdot 2 = 2\cdot 10^{11}$ and
+  \[
+    |\partial_t K| \le 2\cdot 10^6 \bigl(10^4 \cdot 10^6 + 10^5 \cdot 2\cdot 10^{17}\bigr) < 10^{29}.
+  \]
+
+  In collar coordinates, integral curves of the perturbed vector field~\eqref{eq:field} satisfy $F^*\beta = \dd t - \varepsilon(a\dd s + b\dd t) = 0$, reducing to the scalar non-autonomous ODE
+  \begin{equation}\label{eq:scalar-ode}
+    \frac{\dd t}{\dd s} = g(s,t) := \frac{\varepsilon a(s,t)}{1 - \varepsilon b(s,t)}.
+  \end{equation}
+  Since $\det(F_s, N) < 0$ and $1 - \varepsilon b > 0$ (as $|b| = |\alpha(N)| \le 10^{13}$ and $\varepsilon \cdot 10^{13} < 1/2$), the coordinate $s$ increases in forward time. With $|a| = |\alpha(F_s)| \le 2\cdot 10^7$ and $L < 10^6$, any solution starting at $t(0) = u \in [-r, r]$ remains inside $|t(s) - u| \le d_* := 4\cdot 10^{13}\varepsilon < r$ for all $s \in [0, L]$ (checked in \texttt{lean/Cubic30.lean}, \texttt{hyperbolicityBudgets}).
+
+  Writing $\Delta(u) := t(L) - u$ for the return displacement and integrating $a + b t' = t'/\varepsilon$ using the primitive $G(s) := \int_u^{t(s)} b(s,v)\dd v$ (whose endpoint difference is $G(L) - G(0) = \int_u^{u+\Delta} b(0,v)\dd v$ by periodicity in $s$) yields the exact identity
+  \begin{align*}
+    \frac{\Delta(u)}{\varepsilon} - \int_u^{u+\Delta(u)} b(0,v)\dd v
+    &= \int_0^L a(s,u)\dd s + \int_0^L \int_u^{t(s)} K(s,v)\dd v\dd s \\
+    &= I(h_* + u) + \int_0^L \int_u^{t(s)} K(s,v)\dd v\dd s.
+  \end{align*}
+  Because $1 - \varepsilon b(0,v) > 0$, the left-hand side strictly shares the sign of $\Delta(u)$. Meanwhile, the double integral satisfies
+  \[
+    \left|\int_0^L \int_u^{t(s)} K(s,v)\dd v\dd s\right|
+    \le L \cdot 2\cdot 10^{11} d_*
+    < 10^6 \cdot 2\cdot 10^{11} \cdot 4\cdot 10^{13}\varepsilon
+    < 10^{-58}.
+  \]
+  By Proposition~\ref{prop:pf}, $\pm \sigma I(h_* \pm r) > 10^{-58}$, so $\Delta(-r)$ and $\Delta(+r)$ have strictly opposite signs. By the intermediate value theorem, there exists a fixed point $u_* \in (-r, r)$ with $\Delta(u_*) = 0$, corresponding to a periodic orbit $t(s)$ of~\eqref{eq:field}.
+
+  At this periodic orbit, the scalar variational equation of~\eqref{eq:scalar-ode} gives the positive $m_0$-turn return multiplier $M = \exp\!\left(\int_0^L \partial_t g(s, t(s))\dd s\right)$. Differentiating $g = \varepsilon a / (1 - \varepsilon b)$ with respect to $t$ and using $\partial_t a = K + \partial_s b$ yields
+  \[
+    \partial_t g\bigl(s, t(s)\bigr)
+    = \frac{\varepsilon K(s, t(s))}{1 - \varepsilon b(s, t(s))}
+      - \frac{\dd}{\dd s}\log\bigl(1 - \varepsilon b(s, t(s))\bigr).
+  \]
+  Since the total derivative integrates to zero over the closed orbit $t(L) = t(0) = u_*$, we obtain the exact multiplier identity
+  \begin{equation}\label{eq:logM-formula}
+    \frac{\log M}{\varepsilon} = \int_0^L \frac{K(s, t(s))}{1 - \varepsilon b(s, t(s))}\dd s.
+  \end{equation}
+  Comparing~\eqref{eq:logM-formula} with $I'(h_* + u_*) = \int_0^L K(s, u_*)\dd s$ via $|K(s,t(s)) - K(s,u_*)| \le 10^{29} d_*$ and $|1/(1-\varepsilon b) - 1| \le 2\varepsilon |b| \le 2\cdot 10^{13}\varepsilon$ yields
+  \begin{align}
+    \left|\frac{\log M}{\varepsilon} - I'(h_* + u_*)\right|
+    &\le L \bigl(2\cdot 10^{29} d_* + 2\cdot 10^{11} \cdot 2\cdot 10^{13}\varepsilon\bigr) \nonumber\\
+    &= 10^6 \bigl(2\cdot 10^{29} d_* + 4\cdot 10^{24}\varepsilon\bigr) < 10^{-41} \label{eq:logM-err}
+  \end{align}
+  (verified in \texttt{lean/Cubic30.lean} and \texttt{python/transfer.py}). Combining~\eqref{eq:logM-err} with $\sigma I'(h_* + u_*) > 10^{-39}$ from~\eqref{localbounds} gives $\sigma \log M > 0$.
+
+  Finally, if the center contour repeats a primitive oval $m_0 > 1$ times, the one-turn scalar Poincar\'e return map $P_1$ is strictly increasing by planar uniqueness of solutions; hence any fixed point $u_*$ of the iterate $P_1^{m_0}$ is already a fixed point of $P_1$, and its primitive return multiplier satisfies $M_{\mathrm{prim}} = M^{1/m_0} > 0$, sharing the exact sign of $\log M$. Because the $30$ closed strips $[h_* - 2r, h_* + 2r]$ lie strictly inside the $30$ pairwise disjoint brackets of Section~\ref{sec:topology}, the $30$ resulting hyperbolic limit cycles are distinct. Counting the upper signs $\sigma = s_{k+1}$ across \texttt{data/levels.tsv} (verified in \texttt{lean/Cubic30.lean}, \texttt{stabilityCounts}) yields exactly $15$ attracting ($\sigma = -1$) and $15$ repelling ($\sigma = +1$) hyperbolic limit cycles. This completes the proof of Theorem~\ref{thm:main}.
+\end{proof}

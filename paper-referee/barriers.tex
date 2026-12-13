@@ -1,0 +1,116 @@
+\section{Quantitative Transverse Barriers on \texorpdfstring{$0 < \varepsilon \le 10^{-90}$}{0 < eps <= 1e-90}}\label{barriers}
+
+We retain the scaled variables of Section~\ref{subsec:scaling} ($w = 10^{-18}$ on Far and $w = 1$ elsewhere). Multiplying the transformed vector field by $w^2 > 0$ restores~\eqref{eq:field} with the scaled functions $H, D, \Psi$ and unchanged perturbation parameter $\varepsilon$. Throughout this section, all vector and matrix norms denote the Euclidean norm and its induced operator norm, and we fix an arbitrary $\varepsilon \in (0, 10^{-90}]$.
+
+\subsection{Enlarged Regular Bands and Exclusion of Perturbed Equilibria}\label{subsec:equilibria}
+
+Enlarge the closed scaled height interval of each of the five families outwards at both ends by $10^{-10}$. The resulting enlarged bands for the four unscaled families (Pocket, Outer, Merged, Cap) lie strictly inside
+\[
+  [-9\times 10^{-6},\, -10^{-9}], \quad
+  [-2,\, -10^{-9}], \quad
+  [10^{-9},\, 1.1\times 10^{-4}], \quad
+  [37.59,\, 111],
+\]
+respectively, while the scaled Far band lies inside $[-11, -0.09]$. As before, Pocket is restricted to the interior of the separating rectangle $R$ and Outer to its exterior.
+
+Two independent finite subdivision covers certify the uniform lower gradient bound $|\nabla H| > 10^{-11}$ throughout all five enlarged bands inside their enclosing boxes:
+\begin{itemize}
+  \item \texttt{python/epsilon.py} covers the tilted square $|x|, |z| \le 1024$ in coordinates $(x, z)$ with $z = y - p x$, using outward-rounded Arb intervals for the directional derivatives $H_x + p H_y$ (fixed $z$) and $H_y$ (fixed $x$). Since $|p| < 1$, either modulus exceeding $10^{-10}$ implies $|\nabla H| > 10^{-11}$ (in fact, the cover enforces the sharper thresholds $|\nabla H| > 10^{-6}$ everywhere and $> 10^{-4}$ outside $(-10, 10)^2$, used in Section~\ref{hyper}).
+  \item \texttt{julia/epsilon.jl} covers the Cartesian square $|x|, |y| \le 1024$ directly via exact tensor Bernstein representations of bidegree $(4,4)$ obtained by $5\times 5$ grid interpolation. On a square of side length $a$, partial derivative coefficients equal $4/a$ times adjacent Bernstein differences in that coordinate; a component of constant sign and modulus above $10^{-11}$ (likewise strengthened to $10^{-6}$ / $10^{-4}$) certifies the box, while remaining boxes subdivide via exact half-interval Bernstein matrices.
+\end{itemize}
+
+Both verifiers first certify $H < -11$ on the entire boundary of the outer box, then discard subboxes whose energy interval misses the enlarged bands (including negative energies below $-9\times 10^{-6}$ strictly inside $R$), and require every surviving subbox to satisfy the gradient test before a finite depth limit. Because every selected oval begins on its transverse section strictly inside the box and cannot cross the outer boundary where $H < -11$, the level-continuation argument of Section~\ref{sec:topology} extends to all five enlarged bands. In original planar coordinates, the separating rectangle $R$ and the inter-family energy gaps (noting that scaled Far energies multiply by $10^{72}$ before comparison with Outer) keep the five enlarged annuli pairwise disjoint.
+
+Introduce the differential $1$-forms
+\[
+  \alpha = \Psi(x,y)(x\dd y - y\dd x), \qquad
+  \beta = \dd H - \varepsilon \alpha.
+\]
+With $J(a,b) = (-b,a)$, the perturbed vector field~\eqref{eq:field} equals $J \beta^\sharp$, where $\beta^\sharp$ denotes the Euclidean dual vector field of $\beta$. Inside both outer covers every point satisfies $|x|, |y| \le 2048$, whence $|\alpha| \le 2\cdot 6\cdot 2048^3 < 10^{12}$ (verified in \texttt{lean/Cubic30.lean}). Consequently, throughout all five enlarged annuli,
+\[
+  |\beta| \ge |\nabla H| - \varepsilon |\alpha| > 10^{-11} - 10^{12}\varepsilon > 0.
+\]
+In particular, system~\eqref{eq:field} admits no equilibria anywhere in the five enlarged annuli for any $0 < \varepsilon \le 10^{-90}$.
+
+\subsection{Construction of Transverse Barrier Curves}\label{subsec:barriers-const}
+
+Fix one of the $35$ certified test ovals $\gamma_{h_k}$, let $C(s)$ ($s \in \R / L\mathbb{Z}$) be its positively oriented unit-speed parametrization of primitive length $L$, and define its mean first-order displacement
+\[
+  m := \frac{1}{L} \int_{C} \alpha = \frac{I(h_k)}{L}.
+\]
+By Proposition~\ref{prop:arcs}, the certified arc list for $\gamma_{h_k}$ has at most $500$ arcs and signed integral magnitude strictly exceeding $10^{-45}$. On each arc, the independent coordinate varies monotonically across an interval of length at most $202$. Because the restriction of $H$ to any coordinate line is a quartic polynomial with nonzero leading coefficient (Lemma~\ref{lem:proper}), each value of the dependent coordinate is attained at most four times along an arc, bounding its total variation by $4 \cdot 202$. Hence the total Euclidean length of the entire arc list is at most $500 \cdot 5 \cdot 202 < 10^6$. Even if the cyclic arc list executes multiple primitive turns around $\gamma_{h_k}$, the ratio of integral to length is invariant, yielding
+\begin{equation}\label{eq:mean-lower}
+  |m| > \frac{10^{-45}}{10^6} = 10^{-51}, \qquad \operatorname{sgn}(m) = s_k.
+\end{equation}
+
+Work locally inside the box $[-101, 101]^2$. By the graph bounds $\|t\|_1, \|P\|_1 < 100$ and $\rho = 10^{-68}$ of Proposition~\ref{prop:arcs}, the entire oval $C$ lies within coordinate radius $100 + 10^{-68}$. From the Lean-verified coefficient bounds on degrees two through four of $H$ (sums of coefficient moduli at most $2, 6, 29$) and on $\alpha$ (each component of degree at most three with coefficient sum at most $6$), one obtains throughout $[-101, 101]^2$:
+\begin{equation}\label{eq:local-euclid}
+  |\alpha|,\ \|\mathrm{D}\alpha\| < 10^8, \qquad
+  |D| < 10^6, \qquad
+  \|\mathrm{D}^2 H\| < 10^{10},
+\end{equation}
+where $\mathrm{D}\alpha$ denotes the Jacobian matrix of the coefficient vector of $\alpha$, while $\dd\alpha = D\dd x \wedge \dd y$.
+
+\begin{proposition}[Transverse Collar Barriers]\label{prop:crossing}
+  For every $0 < \varepsilon \le 10^{-90}$ and each of the $35$ certified test levels $(h_k, s_k)$, there exists a smooth embedded simple closed curve $\Gamma_k$ isotopic to $\gamma_{h_k}$ inside an energy collar of width less than $10^{-10}$ around $h_k$ such that the perturbed vector field~\eqref{eq:field} is everywhere strictly transverse to $\Gamma_k$, crossing toward higher energy $H$ if $s_k = +1$ and toward lower energy $H$ if $s_k = -1$.
+\end{proposition}
+
+\begin{proof}
+  Define the transverse vector field $W$ and its flow-box map $F$ by
+  \[
+    N = \frac{\nabla H}{|\nabla H|^2}, \qquad
+    c = \alpha(N), \qquad
+    W = \frac{N}{1 - \varepsilon c}, \qquad
+    F(s, t) = \Phi_W^t\bigl(C(s)\bigr).
+  \]
+  By construction, $\beta(W) = \dd H(W) - \varepsilon \alpha(W) = (1 - \varepsilon c)^{-1}(1 - \varepsilon c) = 1$. Since $|\nabla H| > 10^{-11}$, we have $|N| < 10^{11}$. Because the differential of $v \mapsto v/|v|^2$ is an orthogonal reflection divided by $|v|^2$,~\eqref{eq:local-euclid} gives $\|\mathrm{D}N\| \le \|\mathrm{D}^2 H\| / |\nabla H|^2 < 10^{32}$. Combining with~\eqref{eq:local-euclid} yields $|c| < 10^{19}$, $\|\mathrm{D}c\| < 10^8(10^{11} + 10^{32}) < 10^{41}$, and hence for all $0 < \varepsilon \le 10^{-90}$ (verified in \texttt{lean/Cubic30.lean}):
+  \[
+    |W| < 2\cdot 10^{11}, \qquad
+    \|\mathrm{D}W\| < 2\cdot 10^{32} + 4\cdot 10^{52}\varepsilon < 10^{33}, \qquad
+    0 < \dd H(W) < 2.
+  \]
+  Set $T := 2\cdot 10^{14}\varepsilon$. For $|t| \le T$, prior to any exit from $[-101,101]^2$, the spatial displacement satisfies $|F(s,t) - C(s)| \le 2\cdot 10^{11} T < 1/2$ and the energy change satisfies $|H(F(s,t)) - h_k| \le 2T < 10^{-10}$. Thus the flow remains strictly inside both $[-101, 101]^2$ and the enlarged regular band. By Gr\"onwall's inequality applied to the variational equation,
+  \[
+    |F_s(s,t)| \le \exp\bigl(10^{33} T\bigr) < 2.
+  \]
+  Strict monotonicity $\dd H(W) > 0$ along every flow line of $W$ and uniqueness of ODE solutions guarantee that each trajectory $t \mapsto F(s,t)$ meets the level set $H^{-1}(h_k)$ at most once and preserves transversality; hence $F : (\R/L\mathbb{Z}) \times [-T, T] \to \R^2$ is a smooth embedded collar.
+
+  Pull back the $1$-form $\beta$ to collar coordinates: since $\beta(F_t) = \beta(W) = 1$, we have $F^*\beta = B(s,t)\dd s + \dd t$. At $t = 0$, $B(s,0) = \beta(C'(s)) = -\varepsilon \alpha(C'(s))$. Since $\dd(F^*\beta) = F^*(\dd\beta) = -\varepsilon F^*(D\dd x\wedge \dd y)$, computing the exterior derivative gives $\partial_t B(s,t) = -\varepsilon D(F(s,t))\det(F_s, W)$, and therefore
+  \[
+    |\partial_t B(s,t)| \le \varepsilon \cdot 10^6 \cdot |F_s|\cdot |W| < 4\cdot 10^{17}\varepsilon.
+  \]
+  Now define the $L$-periodic displacement function and perturbed closed graph
+  \[
+    f(s) = \varepsilon \int_0^s \bigl(\alpha(C'(r)) - m\bigr)\dd r, \qquad
+    \Gamma_k(s) = F\bigl(s, f(s)\bigr).
+  \]
+  By definition of $m$, $f(L) = 0$, so $\Gamma_k$ is a smooth embedded simple closed curve isotopic to $\gamma_{h_k}$, and $|f(s)| \le 2\varepsilon L \cdot 10^8 < 2\cdot 10^{14}\varepsilon = T$. Differentiating along $\Gamma_k$ gives
+  \[
+    \beta\bigl(\Gamma_k'(s)\bigr)
+    = B\bigl(s, f(s)\bigr) + f'(s)
+    = B\bigl(s, f(s)\bigr) - B(s, 0) - \varepsilon m,
+  \]
+  whence the normalized crossing estimate holds uniformly for all $s \in \R/L\mathbb{Z}$:
+  \begin{equation}\label{eq:crossing-err}
+    \left|\frac{\beta(\Gamma_k'(s))}{\varepsilon} + m\right|
+    = \frac{|B(s, f(s)) - B(s, 0)|}{\varepsilon}
+    \le 4\cdot 10^{17} T
+    = 8\cdot 10^{31}\varepsilon
+    \le 8\cdot 10^{-59} < 10^{-51} < |m|.
+  \end{equation}
+  Thus $\beta(\Gamma_k'(s))$ never vanishes and shares the exact sign of $-m$. Expanding the perturbed vector field $X_\varepsilon = J\beta^\sharp$ in the frame $(\Gamma_k', W)$ via the Euclidean area form shows that its $W$-component equals $\beta(\Gamma_k') / \det(\Gamma_k', W)$. At $t = 0$, $(C', W)$ has negative orientation because $C'$ follows $(-H_y, H_x)$ while $W$ points toward $+\nabla H$; the flow preserves orientation, and adding $f'(s)W$ to $F_s$ leaves the determinant unchanged. Hence $\det(\Gamma_k', W) < 0$, so the $W$-component of $X_\varepsilon$ has the exact sign of $-\beta(\Gamma_k')$, which equals $\operatorname{sgn}(m) = s_k$. Since $\dd H(W) > 0$, the flow crosses $\Gamma_k$ strictly toward higher energy when $s_k = +1$ and toward lower energy when $s_k = -1$.
+\end{proof}
+
+\subsection{Thirty Disjoint Trapping Annuli and Isolated Cycles}\label{subsec:trapping}
+
+\begin{corollary}[Existence of $30$ Distinct Isolated Limit Cycles]\label{cor:trapping}
+  For every $0 < \varepsilon \le 10^{-90}$, the cubic vector field~\eqref{eq:field} possesses at least $30$ distinct isolated periodic orbits lying in pairwise disjoint open trapping annuli bounded by adjacent transverse barrier curves $\Gamma_k$.
+\end{corollary}
+
+\begin{proof}
+  Successive test energies within each scaled family differ by more than $2\times 10^{-10}$ (verified in \texttt{lean/Cubic30.lean}, \texttt{collarSpacing}). Since each collar has energy half-width strictly less than $10^{-10}$, the $35$ collars are pairwise disjoint within each family and preserve the energy ordering of their isotopy classes. Across distinct families, the five enlarged bands are pairwise disjoint in $\R^2$.
+
+  For each of the $30$ brackets $[h_k, h_{k+1}]$ inside a single family, the bounding curves $\Gamma_k$ and $\Gamma_{k+1}$ enclose a compact planar annulus $\mathcal{A}_k$ free of equilibria. Because $s_k = -s_{k+1}$, the perturbed flow crosses both boundary components $\Gamma_k$ and $\Gamma_{k+1}$ strictly inward in forward time (when $s_k = +1, s_{k+1} = -1$) or strictly inward in reversed time (when $s_k = -1, s_{k+1} = +1$). Starting from any point on $\partial \mathcal{A}_k$, the corresponding half-trajectory enters the interior of $\mathcal{A}_k$, cannot revisit either boundary component by strict transversality, and remains inside a compact region containing no equilibria. By the planar Poincar\'e--Bendixson theorem~\cite{pb}, its $\omega$-limit set (or $\alpha$-limit set in reversed time) is a periodic orbit $\gamma_* \subset \operatorname{int}(\mathcal{A}_k)$.
+
+  Moreover, $\gamma_*$ is necessarily an isolated periodic orbit: because~\eqref{eq:field} is real-analytic, any accumulation of periodic orbits on $\gamma_*$ would force the local analytic Poincar\'e return displacement near $\gamma_*$ to vanish identically, producing an open neighborhood filled with periodic orbits that could not be approached by a nonperiodic trajectory entering from $\partial \mathcal{A}_k$. Reversing time preserves periodic orbits and isolation. Finally, adjacent trapping regions share at most a single transverse boundary curve $\Gamma_k$, which contains no periodic orbit; hence the $30$ open interiors yield $30$ distinct limit cycles.
+\end{proof}
